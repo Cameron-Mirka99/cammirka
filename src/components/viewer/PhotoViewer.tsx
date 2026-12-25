@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Photo } from "@/lib/api/types";
 import { useLightboxMorph } from "@/components/gallery/useLightboxMorph";
 import { AmbientBackdrop } from "./AmbientBackdrop";
@@ -17,22 +17,37 @@ type PhotoViewerProps = {
   onClose: () => void;
   /** Fly the image to/from its grid card (only when a grid is behind us). */
   morph?: boolean;
+  /** Private gallery: no share link, and tags don't link to the public archive. */
+  isPrivate?: boolean;
+  /** Extra caption-bar buttons (like, download). */
+  actions?: ReactNode;
 };
 
 const MORPH_MS = 500;
 
-/** Arrow keys step, L toggles the loupe. */
-function useViewerKeys(onStep: (delta: number) => void, onLoupe: () => void) {
+/** Fetches the previous and next photos early so stepping feels instant. */
+function usePreloadNeighbors(photos: Photo[], index: number) {
+  useEffect(() => {
+    for (const delta of [-1, 1]) {
+      const neighbor = photos[(index + delta + photos.length) % photos.length];
+      if (neighbor) new window.Image().src = neighbor.url;
+    }
+  }, [photos, index]);
+}
+
+/** Arrow keys step, L toggles the loupe, Escape closes. */
+function useViewerKeys(onStep: (delta: number) => void, onLoupe: () => void, onClose: () => void) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight") onStep(1);
       else if (e.key === "ArrowLeft") onStep(-1);
       else if (e.key.toLowerCase() === "l") onLoupe();
+      else if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onStep, onLoupe]);
+  }, [onStep, onLoupe, onClose]);
 }
 
 /**
@@ -40,7 +55,8 @@ function useViewerKeys(onStep: (delta: number) => void, onLoupe: () => void) {
  * standalone photo page. Stepping swaps only the photo (see useCurrentPhoto),
  * so the loupe stays on and the opening morph does not replay.
  */
-export function PhotoViewer({ photos, index, onSelect, onClose, morph = false }: PhotoViewerProps) {
+export function PhotoViewer(props: PhotoViewerProps) {
+  const { photos, index, onSelect, onClose, morph = false, isPrivate, actions } = props;
   const photo = photos[index]!;
   const [loupe, setLoupe] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -61,15 +77,16 @@ export function PhotoViewer({ photos, index, onSelect, onClose, morph = false }:
   const goTo = (next: number) => onSelect((next + photos.length) % photos.length);
   const step = (delta: number) => goTo(index + delta);
   const toggleLoupe = () => setLoupe((v) => !v);
-  useViewerKeys(step, toggleLoupe);
-
   const close = () => {
+    if (closing) return; // a second Escape must not navigate back twice
     if (!morph) return onClose();
     // Let the return flight play over the grid before the route changes.
     flight.beginClose();
     setClosing(true);
     window.setTimeout(onClose, MORPH_MS);
   };
+  useViewerKeys(step, toggleLoupe, close);
+  usePreloadNeighbors(photos, index);
 
   return (
     <div className={`relative flex h-full w-full flex-col bg-[#0b0c08] ${closing ? "invisible" : ""}`}>
@@ -89,7 +106,15 @@ export function PhotoViewer({ photos, index, onSelect, onClose, morph = false }:
           imgRef={imgRef}
           concealed={flight.opening}
         />
-        <ViewerInfo photo={photo} index={index} count={photos.length} loupe={loupe} onToggleLoupe={toggleLoupe} />
+        <ViewerInfo
+          photo={photo}
+          index={index}
+          count={photos.length}
+          loupe={loupe}
+          onToggleLoupe={toggleLoupe}
+          isPrivate={isPrivate}
+          actions={actions}
+        />
         <Filmstrip photos={photos} index={index} onSelect={goTo} />
       </div>
       {flight.layer}

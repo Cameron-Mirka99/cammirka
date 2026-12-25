@@ -185,6 +185,7 @@ export const handler = async (
         tags: meta?.tags ?? [],
         width: meta?.width,
         height: meta?.height,
+        camera: meta?.camera,
         lastModified: photo.lastModified?.toISOString(),
       };
     });

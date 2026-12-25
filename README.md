@@ -60,7 +60,7 @@ src/
     api/            Typed client functions for every backend route
     query/          TanStack Query hooks (data + mutations, optimistic updates)
     auth/           Cognito auth context, route guards, invite-code flow
-  components/       Shared UI (gallery grid, lightbox, tag input)
+  components/       Shared UI (gallery grid, photo viewer, tag input)
 ```
 
 ## Known intentional differences from the pre-rebuild frontend

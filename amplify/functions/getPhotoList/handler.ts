@@ -262,6 +262,7 @@ export const handler = async (
         tags: meta?.tags ?? [],
         width: meta?.width,
         height: meta?.height,
+        camera: meta?.camera,
         category: meta?.category ?? "final",
         liked: meta?.liked ?? false,
         lastModified: photo.lastModified?.toISOString(),

@@ -41,7 +41,10 @@ export function PhotoModal() {
   return (
     <Dialog.Root open onOpenChange={(next) => !next && close()}>
       <Dialog.Portal>
-        <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[100] h-dvh w-dvw outline-none">
+        <Dialog.Content
+          aria-describedby={undefined}
+          onEscapeKeyDown={(e) => photo && e.preventDefault()}
+          className="fixed inset-0 z-[100] h-dvh w-dvw outline-none">
           <Dialog.Title className="sr-only">{photo ? getPhotoTitle(photo) : "Photo viewer"}</Dialog.Title>
           {photo && <PhotoViewer photos={photos} index={index} onSelect={select} onClose={close} morph />}
         </Dialog.Content>

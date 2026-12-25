@@ -15,6 +15,7 @@ import {
   sanitizeFolderId,
 } from "../shared/photoPaths.js";
 import { syncPhotoTags, type PhotoCategory } from "../shared/tagMetadata.js";
+import { readCameraInfo } from "../shared/camera.js";
 import { createThumbnail, guessContentType, readDimensions } from "../shared/thumbnail.js";
 
 const s3 = new S3Client({ region: process.env.AWS_REGION });
@@ -108,6 +109,7 @@ export const handler = async (
           upload.thumbnailContentType || contentType,
         );
         const dimensions = await readDimensions(imageBuffer);
+        const camera = await readCameraInfo(imageBuffer);
 
         const putFullCommand = new PutObjectCommand({
           Bucket: BUCKET_NAME,
@@ -132,7 +134,7 @@ export const handler = async (
             tagAssignmentsTableName: TAG_ASSIGNMENTS_TABLE_NAME,
             photoKey: canonicalKey,
             tags: upload.tags ?? [],
-            attributes: { ...dimensions, category: upload.category },
+            attributes: { ...dimensions, category: upload.category, camera },
           });
         } catch (error) {
           await Promise.allSettled([

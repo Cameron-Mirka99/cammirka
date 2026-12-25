@@ -13,8 +13,8 @@ import {
 } from "./lightboxMorphGeometry";
 
 /**
- * Thumbnail <-> lightbox morph (FLIP-style), layered on top of the existing
- * Radix dialog without touching its zoom/pan/navigation logic.
+ * Thumbnail <-> photo viewer morph (FLIP-style), layered on top of the
+ * viewer without touching its loupe or navigation logic.
  *
  * A "ghost" <img> is drawn in a body portal above the dialog and animated
  * between the thumbnail's on-screen rect and the rect the full image

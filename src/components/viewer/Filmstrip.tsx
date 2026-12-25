@@ -16,7 +16,7 @@ export function Filmstrip({ photos, index, onSelect }: FilmstripProps) {
   const currentRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    currentRef.current?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    currentRef.current?.scrollIntoView?.({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [index]);
 
   return (

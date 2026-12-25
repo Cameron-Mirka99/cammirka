@@ -3,14 +3,14 @@
 import { useState } from "react";
 import type { Photo } from "@/lib/api/types";
 import { PhotoCard } from "./PhotoCard";
-import { Lightbox } from "./Lightbox";
+import { PhotoViewerDialog } from "@/components/viewer/PhotoViewerDialog";
 
 type PhotoGridProps = {
   photos: Photo[];
   showDownload?: boolean;
   emptyMessage?: string;
   onToggleLike?: (photo: Photo) => void;
-  /** When given, the caller shows the photo itself and no lightbox is rendered. */
+  /** When given, the caller shows the photo itself and no viewer is rendered. */
   onOpenPhoto?: (index: number) => void;
 };
 
@@ -51,10 +51,10 @@ export function PhotoGrid({
         ))}
       </div>
       {!onOpenPhoto && (
-        <Lightbox
+        <PhotoViewerDialog
           photos={photos}
           selectedIndex={selectedIndex}
-          setSelectedIndex={setSelectedIndex}
+          onSelect={setSelectedIndex}
           showDownload={showDownload}
           onToggleLike={onToggleLike}
         />

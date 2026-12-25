@@ -63,8 +63,9 @@ export function ViewerStage(props: ViewerStageProps) {
         loupe ? "cursor-none" : "cursor-zoom-in"
       } ${concealed ? "invisible" : ""}`}
     >
-      {/* Thumbnail underneath so there is never an empty frame while loading. */}
-      {!loaded && photo.thumbnailUrl && (
+      {/* Thumbnail stays underneath, even after load: removing it as the full
+          image starts fading in from transparent would flash the background. */}
+      {photo.thumbnailUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photo.thumbnailUrl} alt="" className="absolute inset-0 h-full w-full object-contain" />
       )}

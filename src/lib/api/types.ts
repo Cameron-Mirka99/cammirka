@@ -1,6 +1,19 @@
 export type PhotoCategory = "bulk" | "final";
 
+/** Camera details read from the file at upload; any field may be missing. */
+export type CameraInfo = {
+  camera?: string;
+  lens?: string;
+  focalLength?: number;
+  aperture?: number;
+  exposureTime?: number;
+  iso?: number;
+  /** "YYYY-MM-DD" */
+  capturedOn?: string;
+};
+
 export type Photo = {
+  camera?: CameraInfo;
   key: string;
   storageKey?: string;
   url: string;

@@ -12,6 +12,7 @@ import {
   parseBulkStagingKey,
 } from "../shared/photoPaths.js";
 import { syncPhotoTags } from "../shared/tagMetadata.js";
+import { readCameraInfo } from "../shared/camera.js";
 import { createThumbnail, guessContentType, readDimensions } from "../shared/thumbnail.js";
 
 const s3 = new S3Client({ region: process.env.AWS_REGION });
@@ -55,6 +56,7 @@ async function processOne(key: string) {
 
   const contentType = getResult.ContentType || guessContentType(fileName) || "application/octet-stream";
   const dimensions = await readDimensions(imageBuffer);
+  const camera = await readCameraInfo(imageBuffer);
   const thumbnail = await createThumbnail(imageBuffer, contentType);
 
   const canonicalKey = buildCanonicalPhotoKey(folderId, fileName);
@@ -80,7 +82,7 @@ async function processOne(key: string) {
     tagAssignmentsTableName: TAG_ASSIGNMENTS_TABLE_NAME,
     photoKey: canonicalKey,
     tags: [],
-    attributes: { ...dimensions, category: "bulk", takenAt: takenAt ?? undefined },
+    attributes: { ...dimensions, category: "bulk", takenAt: takenAt ?? undefined, camera },
   });
 
   // Only reached once full+thumb+metadata have all succeeded.

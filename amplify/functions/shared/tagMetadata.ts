@@ -9,6 +9,7 @@ import {
   ScanCommand,
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
+import type { CameraInfo } from "./camera.js";
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const DEFAULT_UNORDERED_SORT = 1_000_000;
@@ -25,6 +26,7 @@ export type PhotoTagMetadata = {
   category?: PhotoCategory;
   liked?: boolean;
   takenAt?: number;
+  camera?: CameraInfo;
   updatedAt: string;
 };
 
@@ -81,6 +83,7 @@ export type PhotoAttributes = {
   category: PhotoCategory;
   liked: boolean;
   takenAt?: number;
+  camera?: CameraInfo;
 };
 
 export async function getPhotoMetadataMap(
@@ -117,6 +120,7 @@ export async function getPhotoMetadataMap(
         category: item.category === "bulk" ? "bulk" : "final",
         liked: item.liked === true,
         takenAt: typeof item.takenAt === "number" ? item.takenAt : undefined,
+        camera: item.camera,
       });
     }
   }
@@ -192,7 +196,13 @@ export async function syncPhotoTags(params: {
   tagAssignmentsTableName?: string;
   photoKey: string;
   tags: string[];
-  attributes?: { width?: number; height?: number; category?: PhotoCategory; takenAt?: number };
+  attributes?: {
+    width?: number;
+    height?: number;
+    category?: PhotoCategory;
+    takenAt?: number;
+    camera?: CameraInfo;
+  };
 }) {
   const {
     photoMetadataTableName,
@@ -239,6 +249,7 @@ export async function syncPhotoTags(params: {
   const category = attributes?.category ?? previousItem?.category;
   const liked = previousItem?.liked;
   const takenAt = attributes?.takenAt ?? previousItem?.takenAt;
+  const camera = attributes?.camera ?? previousItem?.camera;
   await ddb.send(
     new PutCommand({
       TableName: photoMetadataTableName,
@@ -251,6 +262,7 @@ export async function syncPhotoTags(params: {
         ...(category !== undefined ? { category } : {}),
         ...(liked !== undefined ? { liked } : {}),
         ...(takenAt !== undefined ? { takenAt } : {}),
+        ...(camera !== undefined ? { camera } : {}),
         updatedAt: now,
       } satisfies PhotoTagMetadata,
     }),
@@ -442,7 +454,7 @@ export async function copyPhotoTags(params: {
     tags: sourceTags,
     // liked is deliberately not carried over -- a copy is a new photo, not
     // a continuation of the client's prior like decision on the original.
-    attributes: { width: item?.width, height: item?.height, category: item?.category, takenAt: item?.takenAt },
+    attributes: { width: item?.width, height: item?.height, category: item?.category, takenAt: item?.takenAt, camera: item?.camera },
   });
 }
 
@@ -552,6 +564,7 @@ export async function updatePhotoDimensions(params: {
         ...(item?.category !== undefined ? { category: item.category } : {}),
         ...(item?.liked !== undefined ? { liked: item.liked } : {}),
         ...(item?.takenAt !== undefined ? { takenAt: item.takenAt } : {}),
+        ...(item?.camera !== undefined ? { camera: item.camera } : {}),
         updatedAt: new Date().toISOString(),
       } satisfies PhotoTagMetadata,
     }),

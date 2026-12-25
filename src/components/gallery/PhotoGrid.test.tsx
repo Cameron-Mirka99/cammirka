@@ -1,17 +1,12 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PhotoGrid } from "./PhotoGrid";
 import type { Photo } from "@/lib/api/types";
 
-vi.mock("@/lib/hooks/useBlobCache", () => ({
-  preloadBlob: vi.fn().mockResolvedValue("blob:mock"),
-  getCachedBlob: vi.fn().mockReturnValue(undefined),
-}));
-
 const photo: Photo = { key: "folder/fox.jpg", url: "https://example.com/fox.jpg" };
 
-describe("PhotoGrid -> Lightbox showDownload wiring", () => {
+describe("PhotoGrid -> viewer showDownload wiring", () => {
   it("renders a Download button when showDownload is true", async () => {
     render(<PhotoGrid photos={[photo]} showDownload />);
     await userEvent.click(screen.getByRole("button", { name: /fox/i }));
@@ -22,5 +17,19 @@ describe("PhotoGrid -> Lightbox showDownload wiring", () => {
     render(<PhotoGrid photos={[photo]} showDownload={false} />);
     await userEvent.click(screen.getByRole("button", { name: /fox/i }));
     expect(screen.queryByRole("button", { name: /download/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("PhotoGrid -> viewer keyboard", () => {
+  it("closes the viewer when Escape is pressed", async () => {
+    render(<PhotoGrid photos={[photo]} />);
+    await userEvent.click(screen.getByRole("button", { name: /fox/i }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    // Closing waits for the return animation before unmounting.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument(), {
+      timeout: 2000,
+    });
   });
 });
