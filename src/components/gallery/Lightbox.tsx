@@ -172,7 +172,9 @@ export function Lightbox({
             <div className="relative flex min-h-0 flex-1 flex-col">
               <div
                 ref={setStageEl}
-                className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+                className={`relative flex min-h-0 flex-1 items-center justify-center overflow-hidden ${
+                  morph.opening ? "[&_img]:invisible" : ""
+                }`}
                 onWheel={onWheel}
               >
                 {photos.length > 1 && (

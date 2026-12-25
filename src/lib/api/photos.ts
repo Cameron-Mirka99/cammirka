@@ -9,6 +9,8 @@ type PhotoListParams = {
   sort?: "newest";
   category?: PhotoCategory;
   likedOnly?: boolean;
+  /** Public photos only: return just this photo (bulk photos stay hidden). */
+  key?: string;
 };
 
 export function fetchPublicPhotos(

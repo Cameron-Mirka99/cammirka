@@ -23,8 +23,9 @@ import {
  * screen (scrolled away, different page of results, reduced motion), no
  * ghost is created and the lightbox opens/closes exactly as before.
  *
- * Opening: ghost starts at the thumbnail rect, the real lightbox image
- * renders underneath, and the ghost is removed once it has landed AND the
+ * Opening: ghost starts at the thumbnail rect. The caller keeps the real
+ * image hidden while `opening` is true (otherwise it shows full size behind
+ * the growing ghost), and the ghost is removed once it has landed AND the
  * full image has loaded (so there is never a blank frame in between).
  * Closing: the dialog unmounts immediately; the ghost (plus a fading
  * backdrop that stands in for the dialog overlay) flies back to the card.
@@ -184,5 +185,5 @@ export function useLightboxMorph(opts: Options) {
         )
       : null;
 
-  return { beginClose, layer };
+  return { beginClose, layer, opening: flight?.kind === "open" };
 }

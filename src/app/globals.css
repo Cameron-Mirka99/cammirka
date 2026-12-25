@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Scan all of src/ for class names, stated explicitly so none are missed. */
+@source "..";
+
 :root {
   --background: #15170f;
   --surface: #1c1f16;

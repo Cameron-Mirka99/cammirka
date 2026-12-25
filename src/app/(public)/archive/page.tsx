@@ -11,7 +11,7 @@ import { usePhotoFeed } from "@/lib/query/usePhotoFeed";
 import { useSecondaryTags } from "@/lib/query/useTags";
 import { PhotoGrid } from "@/components/gallery/PhotoGrid";
 import { MoreTagsMenu } from "@/components/ui/MoreTagsMenu";
-import { Lightbox } from "@/components/gallery/Lightbox";
+import { photoHref, setPhotoSequence } from "@/components/viewer/photoSequence";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SlidingNumber } from "@/components/motion/SlidingNumber";
 import { TextShimmer } from "@/components/motion/TextShimmer";
@@ -49,7 +49,6 @@ function ArchiveContent() {
   const [forceHideNewest, setForceHideNewest] = useState(false);
   const showNewest = newestPhotos.length === NEWEST_COUNT && !forceHideNewest;
   const newestKeys = showNewest ? newestPhotos.map((p) => p.key) : [];
-  const [selectedNewestIndex, setSelectedNewestIndex] = useState<number | null>(null);
 
   const { photos, loading, loadingMore, hasMore, loadMore } = usePhotoFeed(
     fetchPublicPhotos,
@@ -69,6 +68,13 @@ function ArchiveContent() {
     }
   }, [loading, showNewest, photos.length, hasMore]);
   const { mainTags, secondaryTags } = useSecondaryTags();
+
+  // Open the routed viewer. The query string rides along so the tag filter
+  // (and therefore the grid behind the modal) does not change.
+  const openPhoto = (list: Photo[], index: number) => {
+    setPhotoSequence(list);
+    router.push(photoHref(list[index]!.key, window.location.search), { scroll: false });
+  };
 
   const applyTag = (next?: string) => {
     const params = new URLSearchParams(searchParams);
@@ -111,16 +117,10 @@ function ArchiveContent() {
               <NewestCard
                 key={photo.key}
                 photo={photo}
-                onOpen={() => setSelectedNewestIndex(index)}
+                onOpen={() => openPhoto(newestPhotos, index)}
               />
             ))}
           </div>
-          <Lightbox
-            photos={newestPhotos}
-            selectedIndex={selectedNewestIndex}
-            setSelectedIndex={setSelectedNewestIndex}
-            showDownload={false}
-          />
         </section>
       )}
 
@@ -129,7 +129,7 @@ function ArchiveContent() {
           <TextShimmer>Preparing archive…</TextShimmer>
         </p>
       ) : (
-        <PhotoGrid photos={photos} showDownload={false} />
+        <PhotoGrid photos={photos} onOpenPhoto={(index) => openPhoto(photos, index)} />
       )}
 
       {!loading && hasMore && (

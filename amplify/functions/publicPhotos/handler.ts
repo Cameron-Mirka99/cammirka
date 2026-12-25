@@ -43,12 +43,17 @@ export const handler = async (
     let limit = DEFAULT_LIMIT;
     let requestedTag: string | undefined;
     let sortNewest = false;
+    // Single-photo lookup for shareable photo pages.
+    let requestedKey: string | undefined;
 
     if (event?.body) {
       try {
         const body = (typeof event.body === "string"
           ? JSON.parse(event.body)
-          : event.body) as { excludeKeys?: string[]; limit?: number; tag?: string; sort?: string };
+          : event.body) as { excludeKeys?: string[]; limit?: number; tag?: string; sort?: string; key?: string };
+        if (typeof body.key === "string") {
+          requestedKey = body.key;
+        }
         if (Array.isArray(body.excludeKeys)) excludeKeys = body.excludeKeys;
         if (Number.isInteger(body.limit) && (body.limit ?? 0) > 0) {
           limit = body.limit!;
@@ -137,6 +142,10 @@ export const handler = async (
     const preliminaryPhotos = Array.from(candidates.values()).filter((photo) => {
       const primaryKey = photo.fullKey ?? photo.legacyKey;
       if (!primaryKey) {
+        return false;
+      }
+
+      if (requestedKey && photo.canonicalKey !== requestedKey) {
         return false;
       }
 

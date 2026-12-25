@@ -10,6 +10,8 @@ type PhotoGridProps = {
   showDownload?: boolean;
   emptyMessage?: string;
   onToggleLike?: (photo: Photo) => void;
+  /** When given, the caller shows the photo itself and no lightbox is rendered. */
+  onOpenPhoto?: (index: number) => void;
 };
 
 export function PhotoGrid({
@@ -17,6 +19,7 @@ export function PhotoGrid({
   showDownload = false,
   emptyMessage = "No photos found.",
   onToggleLike,
+  onOpenPhoto,
 }: PhotoGridProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -42,18 +45,20 @@ export function PhotoGrid({
             key={photo.key}
             photo={photo}
             revealIndex={index % 3}
-            onOpen={() => setSelectedIndex(index)}
+            onOpen={() => (onOpenPhoto ?? setSelectedIndex)(index)}
             onToggleLike={onToggleLike ? () => onToggleLike(photo) : undefined}
           />
         ))}
       </div>
-      <Lightbox
-        photos={photos}
-        selectedIndex={selectedIndex}
-        setSelectedIndex={setSelectedIndex}
-        showDownload={showDownload}
-        onToggleLike={onToggleLike}
-      />
+      {!onOpenPhoto && (
+        <Lightbox
+          photos={photos}
+          selectedIndex={selectedIndex}
+          setSelectedIndex={setSelectedIndex}
+          showDownload={showDownload}
+          onToggleLike={onToggleLike}
+        />
+      )}
     </>
   );
 }
