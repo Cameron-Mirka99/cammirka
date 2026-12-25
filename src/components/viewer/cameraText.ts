@@ -12,16 +12,36 @@ function shutter(seconds: number) {
   return seconds < 1 ? `1/${Math.round(1 / seconds)}s` : `${seconds}s`;
 }
 
-/** One line of whatever is known, or null when there is nothing to show. */
-export function formatSettings(info?: CameraInfo): string | null {
-  if (!info) return null;
-  const parts = [
-    info.camera,
-    info.lens,
-    info.focalLength && `${Math.round(info.focalLength)}mm`,
-    info.aperture && `f/${info.aperture}`,
-    info.exposureTime && shutter(info.exposureTime),
-    info.iso && `ISO ${info.iso}`,
-  ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : null;
+export type CameraSection = {
+  title: string;
+  rows: { label: string; value: string }[];
+};
+
+/** Grouped, labelled rows. Unknown fields and empty groups are left out. */
+export function cameraSections(info?: CameraInfo): CameraSection[] {
+  if (!info) return [];
+  const groups: [string, [string, string | undefined][]][] = [
+    [
+      "Equipment",
+      [
+        ["Camera", info.camera],
+        ["Lens", info.lens],
+      ],
+    ],
+    [
+      "Exposure",
+      [
+        ["Focal length", info.focalLength ? `${Math.round(info.focalLength)}mm` : undefined],
+        ["Aperture", info.aperture ? `f/${info.aperture}` : undefined],
+        ["Shutter", info.exposureTime ? shutter(info.exposureTime) : undefined],
+        ["ISO", info.iso ? String(info.iso) : undefined],
+      ],
+    ],
+  ];
+  return groups
+    .map(([title, rows]) => ({
+      title,
+      rows: rows.flatMap(([label, value]) => (value ? [{ label, value }] : [])),
+    }))
+    .filter((section) => section.rows.length > 0);
 }

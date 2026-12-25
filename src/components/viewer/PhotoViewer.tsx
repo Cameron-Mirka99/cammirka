@@ -5,7 +5,7 @@ import type { Photo } from "@/lib/api/types";
 import { useLightboxMorph } from "@/components/gallery/useLightboxMorph";
 import { AmbientBackdrop } from "./AmbientBackdrop";
 import { Filmstrip } from "./Filmstrip";
-import { ViewerInfo } from "./ViewerInfo";
+import { ViewerPanel } from "./ViewerPanel";
 import { ViewerStage } from "./ViewerStage";
 
 type PhotoViewerProps = {
@@ -92,29 +92,34 @@ export function PhotoViewer(props: PhotoViewerProps) {
     <div className={`relative flex h-full w-full flex-col bg-[#0b0c08] ${closing ? "invisible" : ""}`}>
       <AmbientBackdrop src={photo.thumbnailUrl ?? photo.url} />
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div className="flex justify-end px-4 pt-3">
-          <button onClick={close} aria-label="Close" className="text-2xl text-white/70 hover:text-white">
-            ×
-          </button>
+        <button
+          onClick={close}
+          aria-label="Close"
+          className="absolute right-4 top-2 z-30 text-2xl text-white/70 hover:text-white"
+        >
+          ×
+        </button>
+        {/* Side by side from md up; on phones the panel sits below and this scrolls. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+          <ViewerStage
+            photo={photo}
+            loupe={loupe}
+            onToggleLoupe={toggleLoupe}
+            onStep={step}
+            stageRef={setStageEl}
+            imgRef={imgRef}
+            concealed={flight.opening}
+          />
+          <ViewerPanel
+            photo={photo}
+            index={index}
+            count={photos.length}
+            loupe={loupe}
+            onToggleLoupe={toggleLoupe}
+            isPrivate={isPrivate}
+            actions={actions}
+          />
         </div>
-        <ViewerStage
-          photo={photo}
-          loupe={loupe}
-          onToggleLoupe={toggleLoupe}
-          onStep={step}
-          stageRef={setStageEl}
-          imgRef={imgRef}
-          concealed={flight.opening}
-        />
-        <ViewerInfo
-          photo={photo}
-          index={index}
-          count={photos.length}
-          loupe={loupe}
-          onToggleLoupe={toggleLoupe}
-          isPrivate={isPrivate}
-          actions={actions}
-        />
         <Filmstrip photos={photos} index={index} onSelect={goTo} />
       </div>
       {flight.layer}

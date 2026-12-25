@@ -20,7 +20,13 @@ export function Filmstrip({ photos, index, onSelect }: FilmstripProps) {
   }, [index]);
 
   return (
-    <div className="flex gap-2 overflow-x-auto px-4 py-3">
+    // Native scrollbar hidden; the mouse wheel scrolls the row sideways instead.
+    <div
+      onWheel={(e) => {
+        e.currentTarget.scrollLeft += e.deltaY;
+      }}
+      className="flex min-w-0 shrink-0 gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]"
+    >
       {photos.map((photo, i) => (
         <button
           key={photo.key}

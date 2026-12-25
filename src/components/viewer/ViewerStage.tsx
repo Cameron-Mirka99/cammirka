@@ -59,8 +59,10 @@ export function ViewerStage(props: ViewerStageProps) {
     <div
       ref={stageRef}
       {...handlers}
-      className={`relative min-h-0 flex-1 touch-none select-none overflow-hidden ${
-        loupe ? "cursor-none" : "cursor-zoom-in"
+      // Phones: fixed share of the screen, and vertical drags scroll to the
+      // panel unless the loupe is following the finger.
+      className={`relative h-[62dvh] shrink-0 select-none overflow-hidden md:h-auto md:min-w-0 md:flex-1 ${
+        loupe ? "touch-none cursor-none" : "touch-pan-y cursor-zoom-in"
       } ${concealed ? "invisible" : ""}`}
     >
       {/* Thumbnail stays underneath, even after load: removing it as the full
