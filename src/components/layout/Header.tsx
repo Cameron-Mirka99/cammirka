@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { TextMorph } from "@/components/motion/TextMorph";
 import { usePathname, useRouter } from "next/navigation";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -120,24 +122,28 @@ export function Header() {
             pillKey="/my-photos"
           />
 
-          <button
-            onClick={toggle}
-            aria-label="Toggle color mode"
-            className="rounded-full border border-current/30 px-3 py-1 text-xs opacity-80 transition-opacity hover:opacity-100"
-          >
-            {mode === "dark" ? "Light" : "Dark"}
-          </button>
+          <Magnetic>
+            <button
+              onClick={toggle}
+              aria-label="Toggle color mode"
+              className="rounded-full border border-current/30 px-3 py-1 text-xs opacity-80 transition-opacity hover:opacity-100"
+            >
+              <TextMorph>{mode === "dark" ? "Light" : "Dark"}</TextMorph>
+            </button>
+          </Magnetic>
 
           {status === "signedIn" ? (
             <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild>
-                <button
-                  aria-label="Account menu"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30 opacity-80 transition-opacity hover:opacity-100"
-                >
-                  <UserIcon />
-                </button>
-              </DropdownMenu.Trigger>
+              <Magnetic>
+                <DropdownMenu.Trigger asChild>
+                  <button
+                    aria-label="Account menu"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30 opacity-80 transition-opacity hover:opacity-100"
+                  >
+                    <UserIcon />
+                  </button>
+                </DropdownMenu.Trigger>
+              </Magnetic>
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
                   align="end"
