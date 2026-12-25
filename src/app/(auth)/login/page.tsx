@@ -12,6 +12,8 @@ import {
   redeemStoredInvite,
 } from "@/lib/auth/inviteCode";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { TransitionPanel } from "@/components/motion/TransitionPanel";
+import { TextMorph } from "@/components/motion/TextMorph";
 
 type Step = "signIn" | "signUp" | "confirm";
 
@@ -44,6 +46,8 @@ function LoginContent() {
   const [backgroundLoaded, setBackgroundLoaded] = useState(false);
 
   const [step, setStep] = useState<Step>("signIn");
+  // Slide direction for the panel swap: 1 = forward (right-to-left), -1 = back.
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [givenName, setGivenName] = useState("");
@@ -99,6 +103,7 @@ function LoginContent() {
           },
         });
         if (nextStep.signUpStep === "CONFIRM_SIGN_UP") {
+          setDirection(1);
           setStep("confirm");
           setNotice("Check your email for a confirmation code.");
         } else {
@@ -141,40 +146,47 @@ function LoginContent() {
           Private client access
         </h1>
         <p className="mt-2 text-sm text-muted">
-          {step === "signIn" && "Sign in to view your private gallery."}
-          {step === "signUp" && "Create an account to continue."}
-          {step === "confirm" && "Enter the code we emailed you."}
+          <TextMorph>
+            {step === "signIn"
+              ? "Sign in to view your private gallery."
+              : step === "signUp"
+                ? "Create an account to continue."
+                : "Enter the code we emailed you."}
+          </TextMorph>
         </p>
 
         <form onSubmit={submit} className="mt-8 space-y-4">
-          {step !== "confirm" && (
-            <>
-              <Field
-                label="Email"
-                type="email"
-                value={email}
-                onChange={setEmail}
-                autoComplete="email"
-              />
-              <Field
-                label="Password"
-                type="password"
-                value={password}
-                onChange={setPassword}
-                autoComplete={step === "signIn" ? "current-password" : "new-password"}
-              />
-              {step === "signUp" && (
+          <TransitionPanel panelKey={step} direction={direction}>
+            <div className="space-y-4">
+              {step !== "confirm" && (
                 <>
-                  <Field label="First name" value={givenName} onChange={setGivenName} />
-                  <Field label="Last name" value={familyName} onChange={setFamilyName} />
+                  <Field
+                    label="Email"
+                    type="email"
+                    value={email}
+                    onChange={setEmail}
+                    autoComplete="email"
+                  />
+                  <Field
+                    label="Password"
+                    type="password"
+                    value={password}
+                    onChange={setPassword}
+                    autoComplete={step === "signIn" ? "current-password" : "new-password"}
+                  />
+                  {step === "signUp" && (
+                    <>
+                      <Field label="First name" value={givenName} onChange={setGivenName} />
+                      <Field label="Last name" value={familyName} onChange={setFamilyName} />
+                    </>
+                  )}
                 </>
               )}
-            </>
-          )}
-
-          {step === "confirm" && (
-            <Field label="Confirmation code" value={code} onChange={setCode} />
-          )}
+              {step === "confirm" && (
+                <Field label="Confirmation code" value={code} onChange={setCode} />
+              )}
+            </div>
+          </TransitionPanel>
 
           {error && <p className="text-sm text-red-500">{error}</p>}
           {notice && <p className="text-sm text-muted">{notice}</p>}
@@ -184,26 +196,31 @@ function LoginContent() {
             disabled={submitting}
             className="w-full rounded-full bg-accent py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {submitting
-              ? "Please wait…"
-              : step === "signIn"
-                ? "Sign in"
-                : step === "signUp"
-                  ? "Create account"
-                  : "Confirm"}
+            <TextMorph>
+              {submitting
+                ? "Please wait…"
+                : step === "signIn"
+                  ? "Sign in"
+                  : step === "signUp"
+                    ? "Create account"
+                    : "Confirm"}
+            </TextMorph>
           </button>
         </form>
 
         {step !== "confirm" && (
           <button
             onClick={() => {
+              setDirection(step === "signIn" ? 1 : -1);
               setStep(step === "signIn" ? "signUp" : "signIn");
               setError(null);
               setNotice(null);
             }}
             className="mt-6 w-full text-center text-xs uppercase tracking-wide text-muted hover:text-foreground"
           >
-            {step === "signIn" ? "Need an account? Sign up" : "Have an account? Sign in"}
+            <TextMorph>
+              {step === "signIn" ? "Need an account? Sign up" : "Have an account? Sign in"}
+            </TextMorph>
           </button>
         )}
       </div>
