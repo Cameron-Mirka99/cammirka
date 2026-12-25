@@ -406,6 +406,8 @@ export async function updateTagCatalogEntry(params: {
         : typeof existingTag?.sortOrder === "number"
         ? normalizeSortOrder(existingTag.sortOrder)
         : await getNextTagSortOrder(tableName),
+    // This is a full overwrite, so the usage counter must be carried over.
+    count: typeof existingTag?.count === "number" ? existingTag.count : 0,
   };
 
   await ddb.send(

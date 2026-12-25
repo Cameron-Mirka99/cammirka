@@ -1,7 +1,19 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateTagCatalog } from "@/lib/api/tags";
+import { manageTag, updateTagCatalog } from "@/lib/api/tags";
 import type { TagRecord } from "@/lib/api/types";
 import { queryKeys } from "./keys";
+
+export function useManageTag() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: manageTag,
+    // Also after a failure: part of the photos may already have changed.
+    onSettled: () => {
+      client.invalidateQueries({ queryKey: queryKeys.tagsPublic });
+      client.invalidateQueries({ queryKey: ["admin", "folder-photos"] });
+    },
+  });
+}
 
 export function useToggleTagVisibility() {
   const client = useQueryClient();

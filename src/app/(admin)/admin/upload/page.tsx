@@ -1,95 +1,39 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useAdminFolders } from "@/lib/query/useAdminFolders";
 import { usePopularTagLabels } from "@/lib/query/useTags";
-import { uploadImage } from "@/lib/api/photos";
-import {
-  buildUploadPayload,
-  exceedsUploadLimit,
-  requestByteSize,
-  formatBytes,
-} from "@/lib/upload/buildUploadPayload";
-import { TagInput } from "@/components/ui/TagInput";
-import { queryKeys } from "@/lib/query/keys";
 import type { PhotoCategory } from "@/lib/api/types";
+import { ReviewGrid } from "./ReviewGrid";
+import { TagBar } from "./TagBar";
+import { useUploadQueue } from "./useUploadQueue";
 
-type FileResult = { name: string; ok: boolean; message?: string };
+const SMALL_BUTTON =
+  "rounded-full border border-border px-3 py-1 text-xs uppercase tracking-wide hover:bg-background";
 
 export default function UploadPage() {
   const { data: folders } = useAdminFolders();
   const { labels: tagSuggestions } = usePopularTagLabels();
-  const queryClient = useQueryClient();
-
+  const queue = useUploadQueue();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [folderId, setFolderId] = useState("");
   const [category, setCategory] = useState<PhotoCategory>("final");
-  const [files, setFiles] = useState<File[]>([]);
-  const [tags, setTags] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
-  const [results, setResults] = useState<FileResult[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [pendingTag, setPendingTag] = useState("");
 
-  const startUpload = async () => {
-    setError(null);
-    if (!folderId) {
-      setError("Choose a folder first.");
-      return;
-    }
-    if (files.length === 0) {
-      setError("Choose at least one file.");
-      return;
-    }
-
-    setUploading(true);
-    setResults([]);
-    const outcomes: FileResult[] = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      setProgress({ current: i + 1, total: files.length });
-      try {
-        const payload = await buildUploadPayload(file, tags, category);
-        const bytes = requestByteSize(payload, folderId);
-        if (exceedsUploadLimit(bytes)) {
-          outcomes.push({
-            name: file.name,
-            ok: false,
-            message: `Too large (${formatBytes(bytes)}, limit ${formatBytes(
-              10 * 1024 * 1024
-            )})`,
-          });
-          continue;
-        }
-        const result = await uploadImage(folderId, payload);
-        outcomes.push({ name: file.name, ok: result.ok, message: result.message });
-      } catch (err) {
-        outcomes.push({
-          name: file.name,
-          ok: false,
-          message: err instanceof Error ? err.message : "Upload failed",
-        });
-      }
-    }
-
-    setResults(outcomes);
-    setProgress(null);
-    setUploading(false);
-    setFiles([]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    queryClient.invalidateQueries({ queryKey: queryKeys.adminFolderPhotos(folderId) });
-    queryClient.invalidateQueries({ queryKey: queryKeys.tagsPublic });
-  };
+  const { photos, selected, progress } = queue;
+  const uploading = progress !== null;
+  const blocker = !folderId
+    ? "Choose a folder."
+    : pendingTag
+      ? `“${pendingTag}” is typed but not added. Add or clear it.`
+      : null;
 
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="font-serif text-2xl italic">Upload photos</h1>
         <p className="mt-1 text-sm text-muted">
-          Files are resized to a 960px-wide thumbnail in your browser before
-          upload — the backend doesn&apos;t resize anything server-side.
+          Choose files, select thumbnails, click their tags, then upload once.
         </p>
       </div>
 
@@ -122,58 +66,74 @@ export default function UploadPage() {
         </select>
       </label>
 
-      <div>
-        <span className="mb-1 block text-xs text-muted">Files</span>
+      <div className="flex flex-wrap items-center gap-2">
         <input
           ref={fileInputRef}
           type="file"
           multiple
           accept="image/*"
-          onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+          onChange={(e) => {
+            queue.addFiles(Array.from(e.target.files ?? []));
+            e.target.value = "";
+          }}
           className="hidden"
         />
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="rounded-md border border-border bg-background px-4 py-2 text-sm hover:bg-muted/10"
+          disabled={uploading}
+          className="rounded-md border border-border bg-background px-4 py-2 text-sm hover:bg-muted/10 disabled:opacity-50"
         >
           Choose files…
         </button>
-        {files.length > 0 && (
-          <p className="mt-1 text-xs text-muted">
-            {files.length} file{files.length === 1 ? "" : "s"} selected
-          </p>
+        {photos.length > 0 && (
+          <>
+            <button type="button" onClick={() => queue.setSelected(new Set(photos.map((p) => p.id)))} className={SMALL_BUTTON}>
+              Select all
+            </button>
+            <button type="button" onClick={() => queue.setSelected(new Set())} className={SMALL_BUTTON}>
+              Clear selection
+            </button>
+            <span className="text-xs text-muted">
+              {selected.size} of {photos.length} selected
+            </span>
+          </>
         )}
       </div>
 
-      <div>
-        <span className="mb-1 block text-xs text-muted">Tags (applied to all files)</span>
-        <TagInput value={tags} onChange={setTags} suggestions={tagSuggestions} />
-      </div>
+      {photos.length > 0 && (
+        <>
+          <TagBar
+            photos={photos}
+            selected={selected}
+            suggestions={tagSuggestions}
+            onToggle={queue.toggle}
+            onPendingChange={setPendingTag}
+          />
+          <ReviewGrid
+            photos={photos}
+            selected={selected}
+            onSelect={queue.setSelected}
+            onRemove={queue.drop}
+            disabled={uploading}
+          />
+          {blocker && <p className="text-sm text-red-500">{blocker}</p>}
+          <button
+            onClick={() => queue.upload(folderId, category)}
+            disabled={uploading || blocker !== null}
+            className="rounded-full bg-accent px-6 py-2 text-sm text-white disabled:opacity-50"
+          >
+            {progress
+              ? `Uploading ${progress.current} of ${progress.total}…`
+              : `Upload ${photos.length} file${photos.length === 1 ? "" : "s"}`}
+          </button>
+        </>
+      )}
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
-
-      <button
-        onClick={startUpload}
-        disabled={uploading}
-        className="rounded-full bg-accent px-6 py-2 text-sm text-white disabled:opacity-50"
-      >
-        {uploading
-          ? `Uploading ${progress?.current ?? 0} of ${progress?.total ?? 0}…`
-          : `Upload ${files.length} file${files.length === 1 ? "" : "s"}`}
-      </button>
-
-      {results.length > 0 && (
-        <ul className="divide-y divide-border border-y border-border text-sm">
-          {results.map((r) => (
-            <li key={r.name} className="flex items-center justify-between py-2">
-              <span>{r.name}</span>
-              <span className={r.ok ? "text-accent" : "text-red-500"}>
-                {r.ok ? "Uploaded" : r.message ?? "Failed"}
-              </span>
-            </li>
-          ))}
-        </ul>
+      {queue.uploadedCount > 0 && (
+        <p role="status" className="text-sm text-accent">
+          Uploaded {queue.uploadedCount} file{queue.uploadedCount === 1 ? "" : "s"}.
+        </p>
       )}
     </div>
   );

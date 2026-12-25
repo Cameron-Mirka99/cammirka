@@ -314,6 +314,8 @@ backend.updatePhotoTags.addEnvironment("PHOTO_METADATA_TABLE_NAME", photoMetadat
 backend.updatePhotoTags.addEnvironment("TAG_CATALOG_TABLE_NAME", tagCatalogTable.tableName);
 backend.updatePhotoTags.addEnvironment("TAG_ASSIGNMENTS_TABLE_NAME", tagAssignmentsTable.tableName);
 backend.updateTagCatalog.addEnvironment("TAG_CATALOG_TABLE_NAME", tagCatalogTable.tableName);
+backend.updateTagCatalog.addEnvironment("PHOTO_METADATA_TABLE_NAME", photoMetadataTable.tableName);
+backend.updateTagCatalog.addEnvironment("TAG_ASSIGNMENTS_TABLE_NAME", tagAssignmentsTable.tableName);
 
 backend.createFolder.addEnvironment(
   "FOLDERS_TABLE_NAME",
@@ -533,6 +535,8 @@ tagCatalogTable.grantReadWriteData(backend.duplicatePhoto.resources.lambda);
 tagCatalogTable.grantReadData(backend.listTags.resources.lambda);
 tagCatalogTable.grantReadWriteData(backend.updatePhotoTags.resources.lambda);
 tagCatalogTable.grantReadWriteData(backend.updateTagCatalog.resources.lambda);
+photoMetadataTable.grantReadWriteData(backend.updateTagCatalog.resources.lambda);
+tagAssignmentsTable.grantReadWriteData(backend.updateTagCatalog.resources.lambda);
 tagCatalogTable.grantReadWriteData(backend.deleteFolder.resources.lambda);
 tagCatalogTable.grantReadWriteData(backend.deletePhoto.resources.lambda);
 tagCatalogTable.grantReadWriteData(backend.retentionSweep.resources.lambda);

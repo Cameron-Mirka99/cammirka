@@ -13,7 +13,7 @@ const sections = [
   { href: "/admin", label: "Folders" },
   { href: "/admin/upload", label: "Upload" },
   { href: "/admin/users", label: "Users" },
-  { href: "/admin/tags", label: "Home Tags" },
+  { href: "/admin/tags", label: "Tags" },
   { href: "/admin/maintenance", label: "Maintenance" },
 ];
 

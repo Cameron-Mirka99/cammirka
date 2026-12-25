@@ -105,9 +105,13 @@ directly in `amplify/`:
   recently added photos instead of the default shuffled sample — used by
   Archive's "Newest" strip.
 
+**Tag management**: Admin → Tags creates, renames, merges and deletes tags
+through `/tag-catalog` (`action: create | rename | delete`). Large renames are
+split across several requests; repeating an interrupted one finishes it.
+
 **Featured-photo convention**: tag a handful of best shots `"featured"` in
 the admin photo library, then toggle that tag's visibility off in
-Admin → Home Tags so it doesn't *also* show up as a subject tile. The home
+Admin → Tags so it doesn't *also* show up as a subject tile. The home
 page picks one at random from that set on each load.
 
 ## Known follow-up needed before deploying this branch

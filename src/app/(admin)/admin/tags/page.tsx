@@ -18,13 +18,15 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { usePublicTags } from "@/lib/query/useTags";
-import { useToggleTagVisibility, useReorderTags } from "@/lib/query/useAdminTags";
+import { useManageTag, useToggleTagVisibility, useReorderTags } from "@/lib/query/useAdminTags";
+import { CreateTagForm, TagActions } from "./TagActions";
 import type { TagRecord } from "@/lib/api/types";
 
 export default function HomeTagsPage() {
   const { data: tags } = usePublicTags();
   const toggleVisibility = useToggleTagVisibility();
   const reorderTags = useReorderTags();
+  const manage = useManageTag();
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState<TagRecord[]>([]);
 
@@ -58,11 +60,20 @@ export default function HomeTagsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-2xl italic">Home tags</h1>
+        <h1 className="font-serif text-2xl italic">Tags</h1>
         <p className="mt-1 text-sm text-muted">
-          Controls which subject tiles appear on the home page, and in what order.
+          Rename, merge (rename to an existing name) or delete tags. The switch and
+          drag order control the subject tiles on the home page.
         </p>
       </div>
+
+      <CreateTagForm manage={manage} />
+      {manage.isPending && <p role="status" className="text-sm text-muted">Updating photos…</p>}
+      {manage.isError && (
+        <p role="alert" className="text-sm text-red-500">
+          {manage.error.message} Some photos may have changed; repeat the action to finish.
+        </p>
+      )}
 
       <input
         value={query}
@@ -82,6 +93,7 @@ export default function HomeTagsPage() {
                 key={tag.tagKey}
                 tag={tag}
                 onToggle={() => toggleVisibility.mutate(tag)}
+                actions={<TagActions tag={tag} tags={order} manage={manage} />}
               />
             ))}
           </ul>
@@ -91,7 +103,15 @@ export default function HomeTagsPage() {
   );
 }
 
-function TagRow({ tag, onToggle }: { tag: TagRecord; onToggle: () => void }) {
+function TagRow({
+  tag,
+  onToggle,
+  actions,
+}: {
+  tag: TagRecord;
+  onToggle: () => void;
+  actions: React.ReactNode;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: tag.tagKey });
 
@@ -99,7 +119,7 @@ function TagRow({ tag, onToggle }: { tag: TagRecord; onToggle: () => void }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center justify-between gap-4 bg-background py-3 ${
+      className={`flex flex-wrap items-center justify-between gap-4 bg-background py-3 ${
         isDragging ? "opacity-60" : ""
       }`}
     >
@@ -113,9 +133,13 @@ function TagRow({ tag, onToggle }: { tag: TagRecord; onToggle: () => void }) {
           ⠿
         </button>
         <span className="text-sm">{tag.label}</span>
+        <span className="text-xs text-muted">{tag.count ?? 0}</span>
       </div>
 
+      <div className="ml-auto">{actions}</div>
+
       <Switch.Root
+        aria-label={`Show ${tag.label} on home page`}
         checked={tag.showOnHome}
         onCheckedChange={onToggle}
         className="relative h-5 w-9 rounded-full bg-border data-[state=checked]:bg-accent"

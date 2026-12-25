@@ -25,6 +25,26 @@ export function updateTagCatalog(input: {
   });
 }
 
+export type TagChange =
+  | { action: "create"; label: string }
+  | { action: "rename"; tagKey: string; label: string }
+  | { action: "delete"; tagKey: string };
+
+/**
+ * Creates, renames/merges or deletes a tag. Large tags take several requests:
+ * the backend stops before the gateway timeout and reports it isn't done.
+ */
+export async function manageTag(change: TagChange): Promise<void> {
+  for (;;) {
+    const result = await authFetchJson<{ done: boolean; updated: number }>("/tag-catalog", {
+      method: "POST",
+      body: JSON.stringify(change),
+    });
+    if (result.done) return;
+    if (!result.updated) throw new Error("The tag change stalled. Try again.");
+  }
+}
+
 export function updatePhotoTags(input: {
   photoKey: string;
   tags: string[];

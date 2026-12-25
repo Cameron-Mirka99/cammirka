@@ -17,7 +17,7 @@ import { ProgressiveBlur } from "@/components/motion/ProgressiveBlur";
 /**
  * Hero photo comes from a small, deliberately curated set, not every photo:
  * tag a handful of best shots "featured" in the admin (then hide that tag
- * from the subject-tile strip via Admin > Home Tags). One is picked at
+ * from the subject-tile strip via Admin > Tags). One is picked at
  * random per load, so repeat visits see variety without the hero being
  * literally every photo. Falls back to an arbitrary photo if nothing is
  * tagged yet, so the page never breaks.

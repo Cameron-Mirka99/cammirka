@@ -202,6 +202,7 @@ export function PhotoLibrary({ folderId }: { folderId: string }) {
               <span className="mb-1 block text-xs text-muted">Remove tags</span>
               <TagInput
                 value={batchRemove}
+                allowCreate={false}
                 onChange={(tags) => {
                   setBatchRemove(tags);
                   setBatchAdd((a) => a.filter((t) => !tags.includes(t)));
