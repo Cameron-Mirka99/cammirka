@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import type { Photo } from "@/lib/api/types";
 import { getPhotoTitle } from "@/lib/photoTitle";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -10,9 +11,16 @@ type PhotoCardProps = {
   onOpen: () => void;
   priority?: boolean;
   onToggleLike?: () => void;
+  /** Position within the visible row/batch (0-2); delays the reveal for a stagger. */
+  revealIndex?: number;
 };
 
-export function PhotoCard({ photo, onOpen, onToggleLike }: PhotoCardProps) {
+export function PhotoCard({
+  photo,
+  onOpen,
+  onToggleLike,
+  revealIndex = 0,
+}: PhotoCardProps) {
   const previewUrl = photo.thumbnailUrl ?? photo.url;
   const [loaded, setLoaded] = useState(false);
 
@@ -26,10 +34,15 @@ export function PhotoCard({ photo, onOpen, onToggleLike }: PhotoCardProps) {
   const aspectRatio = knownRatio ?? (!loaded ? placeholderRatio : undefined);
 
   return (
-    <button
+    <motion.button
       onClick={onOpen}
       className="group relative mb-4 block w-full overflow-hidden rounded-sm bg-surface"
       style={aspectRatio ? { aspectRatio } : undefined}
+      // Fade-up on first scroll into view; revealIndex staggers the columns.
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+      transition={{ duration: 0.65, delay: revealIndex * 0.08, ease: [0.22, 1, 0.36, 1] }}
     >
       {!loaded && <Skeleton className="absolute inset-0" />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,6 +80,6 @@ export function PhotoCard({ photo, onOpen, onToggleLike }: PhotoCardProps) {
           {photo.liked ? "♥" : "♡"}
         </span>
       )}
-    </button>
+    </motion.button>
   );
 }

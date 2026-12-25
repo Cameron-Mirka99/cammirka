@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +9,10 @@ import { fetchPublicPhotos } from "@/lib/api/photos";
 import { useHomeTags } from "@/lib/query/useTags";
 import type { TagRecord } from "@/lib/api/types";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { TextEffect } from "@/components/motion/TextEffect";
+import { Reveal } from "@/components/motion/Reveal";
+import { Tilt } from "@/components/motion/Tilt";
+import { ProgressiveBlur } from "@/components/motion/ProgressiveBlur";
 
 /**
  * Hero photo comes from a small, deliberately curated set, not every photo:
@@ -49,28 +54,44 @@ export default function HomePage() {
       <section className="relative flex h-[100svh] items-end overflow-hidden bg-surface">
         {hero && !heroLoaded && <Skeleton className="absolute inset-0" />}
         {hero && (
-          <Image
-            src={hero.url}
-            alt={heroCaption ?? "Featured wildlife photograph"}
-            fill
-            priority
-            unoptimized
-            onLoad={() => setHeroLoaded(true)}
-            className={`object-cover transition-opacity duration-700 ${
-              heroLoaded ? "opacity-100" : "opacity-0"
-            }`}
-          />
+          // Slow settle: starts slightly zoomed and eases to 1 once loaded,
+          // so the hero feels like it's being brought into focus.
+          <motion.div
+            className="absolute inset-0"
+            initial={{ scale: 1.08 }}
+            animate={{ scale: heroLoaded ? 1 : 1.08 }}
+            transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Image
+              src={hero.url}
+              alt={heroCaption ?? "Featured wildlife photograph"}
+              fill
+              priority
+              unoptimized
+              onLoad={() => setHeroLoaded(true)}
+              className={`object-cover transition-opacity duration-700 ${
+                heroLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </motion.div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40" />
+        <ProgressiveBlur className="h-2/5" />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
-          <h1 className="font-serif text-5xl italic text-white sm:text-7xl">
-            Cameron Mirka
-          </h1>
-          <p className="mt-3 max-w-md text-sm text-white/80">
-            Wildlife photography from the field grounds of Central Ohio —
-            patient, unhurried, close to the ground.
-          </p>
+          <TextEffect
+            as="h1"
+            text="Cameron Mirka"
+            delay={0.2}
+            className="font-serif text-5xl italic text-white sm:text-7xl"
+          />
+          <TextEffect
+            as="p"
+            text="Wildlife photography from the field grounds of Central Ohio — patient, unhurried, close to the ground."
+            delay={0.7}
+            stagger={0.035}
+            className="mt-3 block max-w-md text-sm text-white/80"
+          />
           {heroCaption && (
             <p className="mt-6 text-xs uppercase tracking-[0.2em] text-white/60">
               {heroCaption}
@@ -80,17 +101,25 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <h2 className="font-serif text-xl italic text-foreground">
-          Explore by subject
-        </h2>
+        <Reveal>
+          <h2 className="font-serif text-xl italic text-foreground">
+            Explore by subject
+          </h2>
+        </Reveal>
         {!tagsLoading && homeTags.length === 0 ? (
           <p className="mt-6 text-sm text-muted">
             No tagged collections are available yet.
           </p>
         ) : (
-          <div className="mt-6 flex gap-4 overflow-x-auto pb-2">
-            {homeTags.map((tag) => (
-              <TagTile key={tag.tagKey} tag={tag} />
+          // Responsive grid instead of a scroller: with ~5 tiles everything
+          // fits on screen, and no overflow container means Tilt isn't clipped.
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {homeTags.map((tag, index) => (
+              <Reveal key={tag.tagKey} delay={index * 0.07}>
+                <Tilt>
+                  <TagTile tag={tag} />
+                </Tilt>
+              </Reveal>
             ))}
           </div>
         )}
@@ -129,7 +158,7 @@ function TagTile({ tag }: { tag: TagRecord }) {
   return (
     <Link
       href={`/archive?tag=${encodeURIComponent(tag.label)}`}
-      className="group relative block h-72 w-56 shrink-0 overflow-hidden rounded-sm bg-surface"
+      className="group relative block aspect-[7/9] w-full overflow-hidden rounded-sm bg-surface"
     >
       {data && !loaded && <Skeleton className="absolute inset-0" />}
       {data && (

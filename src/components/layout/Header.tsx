@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -16,8 +17,43 @@ function UserIcon() {
   );
 }
 
+type NavLinkProps = {
+  href: string;
+  label: string;
+  showPill: boolean;
+  onHover: (key: string) => void;
+  /** Key reported on hover/compared to pathname; defaults to href. */
+  pillKey?: string;
+};
+
+/**
+ * Nav link with a shared "sliding pill" highlight (motion-primitives
+ * "AnimatedBackground" style): one element with a common layoutId, so it
+ * glides between links instead of fading in/out on each. Rests on the
+ * current page when the pointer is away.
+ */
+function NavLink({ href, label, showPill, onHover, pillKey = href }: NavLinkProps) {
+  return (
+    <Link
+      href={href}
+      onPointerEnter={() => onHover(pillKey)}
+      className="relative rounded-full px-3 py-1.5 opacity-80 transition-opacity hover:opacity-100"
+    >
+      {showPill && (
+        <motion.span
+          layoutId="nav-pill"
+          className="absolute inset-0 rounded-full bg-current/10"
+          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+        />
+      )}
+      <span className="relative">{label}</span>
+    </Link>
+  );
+}
+
 export function Header() {
   const pathname = usePathname();
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const router = useRouter();
   const { status, user, signOut } = useAuth();
   const { mode, toggle } = useThemeMode();
@@ -61,23 +97,27 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm md:flex">
+        <nav
+          className="hidden items-center gap-2 text-sm md:flex"
+          onPointerLeave={() => setHoveredHref(null)}
+        >
           {navLinks.map((link) => (
-            <Link
+            <NavLink
               key={link.href}
               href={link.href}
-              className="opacity-80 transition-opacity hover:opacity-100"
-            >
-              {link.label}
-            </Link>
+              label={link.label}
+              showPill={(hoveredHref ?? pathname) === link.href}
+              onHover={setHoveredHref}
+            />
           ))}
 
-          <Link
+          <NavLink
             href={status === "signedIn" ? "/my-photos" : "/login?redirect=%2Fmy-photos"}
-            className="opacity-80 transition-opacity hover:opacity-100"
-          >
-            My Photos
-          </Link>
+            label="My Photos"
+            showPill={(hoveredHref ?? pathname) === "/my-photos"}
+            onHover={setHoveredHref}
+            pillKey="/my-photos"
+          />
 
           <button
             onClick={toggle}

@@ -41,6 +41,7 @@ export function PhotoGrid({
           <PhotoCard
             key={photo.key}
             photo={photo}
+            revealIndex={index % 3}
             onOpen={() => setSelectedIndex(index)}
             onToggleLike={onToggleLike ? () => onToggleLike(photo) : undefined}
           />

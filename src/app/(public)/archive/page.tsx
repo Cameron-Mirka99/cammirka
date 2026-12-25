@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
+import { motion } from "framer-motion";
 import type { Photo } from "@/lib/api/types";
 import { fetchPublicPhotos } from "@/lib/api/photos";
 import { usePhotoFeed } from "@/lib/query/usePhotoFeed";
@@ -193,13 +194,21 @@ function TagPill({
     <button
       onClick={onClick}
       className={clsx(
-        "shrink-0 rounded-full border px-4 py-1.5 text-sm transition-colors",
+        "relative shrink-0 rounded-full border px-4 py-1.5 text-sm transition-colors",
         active
-          ? "border-accent bg-accent text-white"
+          ? "border-accent text-white"
           : "border-border text-foreground hover:bg-surface"
       )}
     >
-      {label}
+      {/* Shared layoutId: the filled pill slides to whichever tag is active. */}
+      {active && (
+        <motion.span
+          layoutId="archive-tag-pill"
+          className="absolute -inset-px rounded-full bg-accent"
+          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+        />
+      )}
+      <span className="relative">{label}</span>
     </button>
   );
 }
