@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { usePathname, useRouter } from "next/navigation";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -249,6 +250,7 @@ export function Header() {
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
       </div>
+      <ScrollProgress />
     </header>
   );
 }

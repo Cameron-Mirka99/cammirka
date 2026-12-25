@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublicPhotos } from "@/lib/api/photos";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { TextEffect } from "@/components/motion/TextEffect";
+import { Reveal } from "@/components/motion/Reveal";
 
 const locations = [
   { name: "Olentangy Trail", query: "Olentangy Trail, Columbus, OH" },
@@ -72,20 +74,30 @@ export default function AboutPage() {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
-        <h1 className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-14 font-serif text-5xl italic text-white sm:px-8 sm:text-6xl">
-          About
-        </h1>
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-14 sm:px-8">
+          <TextEffect
+            as="h1"
+            text="About"
+            delay={0.2}
+            className="font-serif text-5xl italic text-white sm:text-6xl"
+          />
+        </div>
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
         <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-accent">
-            Perspective
-          </p>
-          <h2 className="mt-3 max-w-xl font-serif text-3xl italic leading-tight sm:text-4xl">
-            Wildlife photography became the thing that taught me how to slow
-            down and notice more.
-          </h2>
+          <Reveal>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">
+              Perspective
+            </p>
+          </Reveal>
+          <TextEffect
+            as="h2"
+            trigger="inView"
+            stagger={0.05}
+            text="Wildlife photography became the thing that taught me how to slow down and notice more."
+            className="mt-3 block max-w-xl font-serif text-3xl italic leading-tight sm:text-4xl"
+          />
           <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted">
             I&apos;m Cameron Mirka, a Central Ohio photographer who feels
             most at home outside. Birds are usually what get me out the
@@ -100,7 +112,10 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="grid gap-8 border-t border-border pt-8 lg:border-t-0 lg:border-l lg:pl-10 lg:pt-0">
+        <Reveal
+          delay={0.15}
+          className="grid gap-8 border-t border-border pt-8 lg:border-t-0 lg:border-l lg:pl-10 lg:pt-0"
+        >
           <div>
             <h3 className="font-serif text-lg italic">What I look for</h3>
             <p className="mt-2 text-sm text-muted">
@@ -116,49 +131,60 @@ export default function AboutPage() {
               already know, trusting patience a little more than speed.
             </p>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <h2 className="font-serif text-xl italic">Field Grounds</h2>
+        <Reveal>
+          <h2 className="font-serif text-xl italic">Field Grounds</h2>
+        </Reveal>
         <ul className="mt-6 divide-y divide-border border-y border-border">
-          {locations.map((loc) => (
+          {locations.map((loc, index) => (
             <li key={loc.name}>
-              <a
-                href={mapsSearchUrl(loc.query)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between py-4 text-sm transition-colors hover:text-accent"
-              >
-                <span>{loc.name}</span>
-                <span className="text-xs uppercase tracking-wide text-muted">
-                  View map ↗
-                </span>
-              </a>
+              <Reveal delay={index * 0.06} y={14}>
+                <a
+                  href={mapsSearchUrl(loc.query)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between py-4 text-sm transition-colors hover:text-accent"
+                >
+                  <span>{loc.name}</span>
+                  <span className="text-xs uppercase tracking-wide text-muted">
+                    View map ↗
+                  </span>
+                </a>
+              </Reveal>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <h2 className="font-serif text-xl italic">In the Field</h2>
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          The kit stays simple on purpose — enough reach to keep a
-          respectful distance, enough patience to let the moment come to
-          me.
-        </p>
+        <Reveal>
+          <h2 className="font-serif text-xl italic">In the Field</h2>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+            The kit stays simple on purpose — enough reach to keep a
+            respectful distance, enough patience to let the moment come to
+            me.
+          </p>
+        </Reveal>
         <dl className="mt-8 grid gap-6 sm:grid-cols-2">
-          {gearItems.map((item) => (
-            <div key={item.name} className="border-t border-border pt-4">
+          {gearItems.map((item, index) => (
+            <Reveal
+              key={item.name}
+              delay={(index % 2) * 0.08}
+              y={16}
+              className="border-t border-border pt-4"
+            >
               <dt className="text-sm font-medium">{item.name}</dt>
               <dd className="mt-1 text-sm text-muted">{item.description}</dd>
-            </div>
+            </Reveal>
           ))}
         </dl>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-        <div className="flex flex-col items-start gap-4 border-t border-border pt-10 sm:flex-row sm:items-center sm:justify-between">
+        <Reveal className="flex flex-col items-start gap-4 border-t border-border pt-10 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-serif text-2xl italic">
             See where this is going.
           </h2>
@@ -170,7 +196,7 @@ export default function AboutPage() {
               Private gallery access
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );

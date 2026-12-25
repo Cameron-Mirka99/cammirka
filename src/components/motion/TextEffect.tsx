@@ -11,6 +11,8 @@ type TextEffectProps = {
   delay?: number;
   /** Seconds between each word. */
   stagger?: number;
+  /** "mount" plays immediately; "inView" waits until scrolled into view (once). */
+  trigger?: "mount" | "inView";
 };
 
 const MotionTags = {
@@ -36,6 +38,7 @@ export function TextEffect({
   className,
   delay = 0,
   stagger = 0.06,
+  trigger = "mount",
 }: TextEffectProps) {
   const Wrapper = MotionTags[as];
   const words = text.split(" ");
@@ -45,7 +48,9 @@ export function TextEffect({
       className={className}
       aria-label={text}
       initial="hidden"
-      animate="visible"
+      animate={trigger === "mount" ? "visible" : undefined}
+      whileInView={trigger === "inView" ? "visible" : undefined}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ delayChildren: delay, staggerChildren: stagger }}
     >
       {words.map((word, i) => (

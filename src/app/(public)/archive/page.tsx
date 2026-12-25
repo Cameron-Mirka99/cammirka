@@ -13,6 +13,8 @@ import { PhotoGrid } from "@/components/gallery/PhotoGrid";
 import { MoreTagsMenu } from "@/components/ui/MoreTagsMenu";
 import { Lightbox } from "@/components/gallery/Lightbox";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { SlidingNumber } from "@/components/motion/SlidingNumber";
+import { TextShimmer } from "@/components/motion/TextShimmer";
 import { getPhotoTitle } from "@/lib/photoTitle";
 
 const NEWEST_COUNT = 8;
@@ -79,7 +81,8 @@ function ArchiveContent() {
       <header className="mb-8">
         <h1 className="font-serif text-3xl italic">Archive</h1>
         <p className="mt-2 text-sm text-muted">
-          {photos.length} frame{photos.length === 1 ? "" : "s"}
+          <SlidingNumber value={photos.length} /> frame
+          {photos.length === 1 ? "" : "s"}
           {tag ? ` tagged "${tag}"` : ""}
         </p>
       </header>
@@ -121,8 +124,8 @@ function ArchiveContent() {
       )}
 
       {loading ? (
-        <p className="py-24 text-center text-sm text-muted">
-          Preparing archive…
+        <p className="py-24 text-center text-sm">
+          <TextShimmer>Preparing archive…</TextShimmer>
         </p>
       ) : (
         <PhotoGrid photos={photos} showDownload={false} />
@@ -135,7 +138,7 @@ function ArchiveContent() {
             disabled={loadingMore}
             className="rounded-full border border-border px-6 py-2 text-sm uppercase tracking-wide transition-colors hover:bg-surface disabled:opacity-50"
           >
-            {loadingMore ? "Loading…" : "Load more"}
+            {loadingMore ? <TextShimmer>Loading…</TextShimmer> : "Load more"}
           </button>
         </div>
       )}
