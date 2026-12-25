@@ -7,6 +7,7 @@ import { getPhotoTitle } from "@/lib/photoTitle";
 import { preloadBlob, getCachedBlob } from "@/lib/hooks/useBlobCache";
 import { fetchPhotoDownloadUrl } from "@/lib/api/photos";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useLightboxMorph } from "./useLightboxMorph";
 
 type LightboxProps = {
   photos: Photo[];
@@ -35,6 +36,8 @@ export function Lightbox({
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [downloading, setDownloading] = useState(false);
+  const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const dragState = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
 
   const goTo = useCallback(
@@ -85,7 +88,14 @@ export function Lightbox({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, goTo]);
 
-  const close = () => setSelectedIndex(() => null);
+  const morph = useLightboxMorph({ open, photo, stageEl, imgRef, src, zoom, pan, imgLoaded });
+
+  // beginClose() must run first: it captures the image's on-screen rect and
+  // the card's position before the dialog unmounts.
+  const close = () => {
+    morph.beginClose();
+    setSelectedIndex(() => null);
+  };
 
   const onWheel = (e: React.WheelEvent) => {
     e.preventDefault();
@@ -146,6 +156,7 @@ export function Lightbox({
   };
 
   return (
+    <>
     <Dialog.Root open={open} onOpenChange={(next) => !next && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/95 data-[state=open]:animate-in data-[state=open]:fade-in" />
@@ -160,6 +171,7 @@ export function Lightbox({
           {photo && (
             <div className="relative flex min-h-0 flex-1 flex-col">
               <div
+                ref={setStageEl}
                 className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
                 onWheel={onWheel}
               >
@@ -186,6 +198,7 @@ export function Lightbox({
                 {src && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
+                    ref={imgRef}
                     src={src}
                     alt={getPhotoTitle(photo)}
                     onLoad={() => setImgLoaded(true)}
@@ -258,6 +271,8 @@ export function Lightbox({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+    {morph.layer}
+    </>
   );
 }
 

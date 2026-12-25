@@ -36,6 +36,7 @@ export function PhotoCard({
   return (
     <motion.button
       onClick={onOpen}
+      data-lightbox-origin={photo.key}
       className="group relative mb-4 block w-full overflow-hidden rounded-sm bg-surface"
       style={aspectRatio ? { aspectRatio } : undefined}
       // Fade-up on first scroll into view; revealIndex staggers the columns.

@@ -169,6 +169,7 @@ function NewestCard({
   return (
     <button
       onClick={onOpen}
+      data-lightbox-origin={photo.key}
       className="group relative h-56 shrink-0 overflow-hidden rounded-sm bg-surface xl:h-64 2xl:h-72"
       style={{ aspectRatio: ratio }}
     >
