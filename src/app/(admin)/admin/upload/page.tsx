@@ -3,9 +3,11 @@
 import { useRef, useState } from "react";
 import { useAdminFolders } from "@/lib/query/useAdminFolders";
 import { usePopularTagLabels } from "@/lib/query/useTags";
+import { buildTagKey } from "@/lib/tagUtils";
 import type { PhotoCategory } from "@/lib/api/types";
 import { ReviewGrid } from "./ReviewGrid";
-import { TagBar } from "./TagBar";
+import { TagPanel } from "./TagPanel";
+import { useRecentTags } from "./useRecentTags";
 import { useUploadQueue } from "./useUploadQueue";
 
 const SMALL_BUTTON =
@@ -13,15 +15,26 @@ const SMALL_BUTTON =
 
 export default function UploadPage() {
   const { data: folders } = useAdminFolders();
-  const { labels: tagSuggestions } = usePopularTagLabels();
+  const { labels: popularLabels, counts } = usePopularTagLabels();
   const queue = useUploadQueue();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [folderId, setFolderId] = useState("");
   const [category, setCategory] = useState<PhotoCategory>("final");
-  const [pendingTag, setPendingTag] = useState("");
+  // Typed but not yet added text, by photo id.
+  const [pending, setPending] = useState<Record<string, string>>({});
+  const { recent, remember } = useRecentTags();
 
   const { photos, selected, progress } = queue;
   const uploading = progress !== null;
+  // Tags created on one photo aren't in the catalog yet; offer them to the rest.
+  const known = new Map(popularLabels.map((label) => [buildTagKey(label), label]));
+  for (const label of photos.flatMap((p) => p.tags)) {
+    if (!known.has(buildTagKey(label))) known.set(buildTagKey(label), label);
+  }
+  const labels = [...known.values()];
+  const pendingTag = photos.map((p) => pending[p.id]).find(Boolean);
+
+  const startUpload = async () => remember(await queue.upload(folderId, category));
   const blocker = !folderId
     ? "Choose a folder."
     : pendingTag
@@ -29,11 +42,12 @@ export default function UploadPage() {
       : null;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="font-serif text-2xl italic">Upload photos</h1>
         <p className="mt-1 text-sm text-muted">
-          Choose files, select thumbnails, click their tags, then upload once.
+          Use the panel to tag every selected photo at once. Use the box under a
+          photo for tags only that photo needs.
         </p>
       </div>
 
@@ -103,23 +117,29 @@ export default function UploadPage() {
 
       {photos.length > 0 && (
         <>
-          <TagBar
-            photos={photos}
-            selected={selected}
-            suggestions={tagSuggestions}
-            onToggle={queue.toggle}
-            onPendingChange={setPendingTag}
-          />
-          <ReviewGrid
-            photos={photos}
-            selected={selected}
-            onSelect={queue.setSelected}
-            onRemove={queue.drop}
-            disabled={uploading}
-          />
+          {/* inert: no tag edits while the batch is being sent */}
+          <div inert={uploading} className="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:items-start">
+            <TagPanel
+              photos={photos}
+              selected={selected}
+              labels={labels}
+              counts={counts}
+              recent={recent}
+              onToggle={queue.toggle}
+            />
+            <ReviewGrid
+              photos={photos}
+              selected={selected}
+              labels={labels}
+              onSelect={queue.setSelected}
+              onRemove={queue.drop}
+              onTagsChange={queue.setTags}
+              onPendingChange={(id, text) => setPending((prev) => ({ ...prev, [id]: text }))}
+            />
+          </div>
           {blocker && <p className="text-sm text-red-500">{blocker}</p>}
           <button
-            onClick={() => queue.upload(folderId, category)}
+            onClick={startUpload}
             disabled={uploading || blocker !== null}
             className="rounded-full bg-accent px-6 py-2 text-sm text-white disabled:opacity-50"
           >

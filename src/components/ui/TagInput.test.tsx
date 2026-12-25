@@ -33,6 +33,11 @@ describe("TagInput", () => {
     expect(screen.getByText(/is not added/)).toBeInTheDocument();
   });
 
+  it("adds the top match on Enter", async () => {
+    await typeInField("eag{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("Eagle");
+  });
+
   it("creates a new tag through the Create option", async () => {
     await typeInField("Osprey");
     await userEvent.click(screen.getByRole("button", { name: /create/i }));

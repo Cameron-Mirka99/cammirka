@@ -72,16 +72,23 @@ export function useUploadQueue() {
   const [uploadedCount, setUploadedCount] = useState(0);
 
   const toggle = (label: string) => queue.setPhotos((prev) => toggleTag(prev, queue.selected, label));
+  const setTags = (id: string, tags: string[]) =>
+    queue.setPhotos((prev) => prev.map((p) => (p.id === id ? { ...p, tags } : p)));
 
-  /** Uploads everything queued. Failed files stay queued for a retry. */
+  /**
+   * Uploads everything queued. Failed files stay queued for a retry.
+   * Returns the tags of the files that made it.
+   */
   const upload = async (folderId: string, category: PhotoCategory) => {
     const batch = queue.photos;
+    const sentTags: string[] = [];
     setUploadedCount(0);
     for (let i = 0; i < batch.length; i++) {
       setProgress({ current: i + 1, total: batch.length });
       const error = await uploadOne(batch[i], folderId, category);
       if (!error) {
         queue.drop(batch[i].id);
+        sentTags.push(...batch[i].tags);
         setUploadedCount((n) => n + 1);
       } else {
         queue.setPhotos((prev) => prev.map((p) => (p.id === batch[i].id ? { ...p, error } : p)));
@@ -90,7 +97,8 @@ export function useUploadQueue() {
     setProgress(null);
     queryClient.invalidateQueries({ queryKey: queryKeys.adminFolderPhotos(folderId) });
     queryClient.invalidateQueries({ queryKey: queryKeys.tagsPublic });
+    return sentTags;
   };
 
-  return { ...queue, toggle, upload, progress, uploadedCount };
+  return { ...queue, toggle, setTags, upload, progress, uploadedCount };
 }

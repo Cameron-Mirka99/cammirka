@@ -25,7 +25,8 @@ export function usePopularTagLabels() {
     .slice()
     .sort((a, b) => (b.count ?? 0) - (a.count ?? 0) || a.label.localeCompare(b.label))
     .map((tag) => tag.label);
-  return { labels, ...rest };
+  const counts = new Map((data ?? []).map((tag) => [tag.label, tag.count ?? 0]));
+  return { labels, counts, ...rest };
 }
 
 export function useSecondaryTags() {
