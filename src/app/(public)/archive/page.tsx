@@ -15,6 +15,7 @@ import { Lightbox } from "@/components/gallery/Lightbox";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SlidingNumber } from "@/components/motion/SlidingNumber";
 import { TextShimmer } from "@/components/motion/TextShimmer";
+import { GlowEffect } from "@/components/motion/GlowEffect";
 import { getPhotoTitle } from "@/lib/photoTitle";
 
 const NEWEST_COUNT = 8;
@@ -133,13 +134,16 @@ function ArchiveContent() {
 
       {!loading && hasMore && (
         <div className="mt-10 flex justify-center">
-          <button
-            onClick={loadMore}
-            disabled={loadingMore}
-            className="rounded-full border border-border px-6 py-2 text-sm uppercase tracking-wide transition-colors hover:bg-surface disabled:opacity-50"
-          >
-            {loadingMore ? <TextShimmer>Loading…</TextShimmer> : "Load more"}
-          </button>
+          <span className="group relative inline-flex">
+            <GlowEffect />
+            <button
+              onClick={loadMore}
+              disabled={loadingMore}
+              className="relative rounded-full border border-border bg-background px-6 py-2 text-sm uppercase tracking-wide transition-colors hover:bg-surface disabled:opacity-50"
+            >
+              {loadingMore ? <TextShimmer>Loading…</TextShimmer> : "Load more"}
+            </button>
+          </span>
         </div>
       )}
       {!loading && !hasMore && photos.length > 0 && (
