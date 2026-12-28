@@ -19,7 +19,7 @@ export const HERON = silhouette(HERON_TRACE);
 export const OSPREY = silhouette(OSPREY_TRACE);
 export const DEER = silhouette(DEER_TRACE);
 
-/** Drawn by hand as a stand-in until there is an owl photograph to trace. */
+/** Drawn by hand, and kept that way by choice: there is no owl photo to trace. */
 export const OWL = (
   <svg viewBox="-34 -26 68 52" fill="currentColor" className="w-full">
     {/* Eyes are holes in the body, so the sky shows through them. */}
