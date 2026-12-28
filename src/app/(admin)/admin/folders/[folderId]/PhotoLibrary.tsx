@@ -319,16 +319,26 @@ function PhotoRow({
             }`}
           />
         </div>
-        <div className="pointer-events-none absolute left-0 top-full z-20 hidden pt-2 group-hover:block">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={photo.thumbnailUrl ?? photo.url}
-            alt=""
-            className="max-h-80 w-auto max-w-sm rounded-lg border border-border object-contain shadow-xl"
-          />
+        {/* Hover preview. `w-max` sizes the box to the image, not the narrow thumbnail. */}
+        <div className="pointer-events-none absolute left-0 top-full z-20 hidden w-max pt-2 group-hover:block">
+          <figure className="overflow-hidden rounded-lg border border-border bg-background shadow-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo.thumbnailUrl ?? photo.url}
+              alt=""
+              className="max-h-80 w-auto max-w-sm object-contain"
+            />
+            {/* `w-0 min-w-full` makes a long name wrap at the image width instead of widening the box. */}
+            <figcaption className="w-0 min-w-full break-words px-2 py-1.5 text-xs">
+              {getPhotoTitle(photo)}
+            </figcaption>
+          </figure>
         </div>
       </div>
-      <span className="w-40 shrink-0 truncate text-sm">{getPhotoTitle(photo)}</span>
+      {/* The name is cut off to keep rows aligned; `title` shows it in full on hover. */}
+      <span className="w-40 shrink-0 truncate text-sm" title={getPhotoTitle(photo)}>
+        {getPhotoTitle(photo)}
+      </span>
       {photo.category === "bulk" && (
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-xs uppercase tracking-wide ${
