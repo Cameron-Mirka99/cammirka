@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { DEER, HAWK, HERON, OWL } from "./animalShapes";
+import { DEER, HERON, OSPREY, OWL } from "./animalShapes";
 import { DAY_TIMES, presenceAt } from "./skyTimeline";
 
 type AnimalProps = {
@@ -24,22 +24,24 @@ function Animal({ progress, time, className, children }: AnimalProps) {
   );
 }
 
-/** Heron at dawn, hawk by day, deer at dusk, owl at night. */
+/** Heron at dawn, osprey by day, deer at dusk, owl at night. */
 export function Wildlife({ progress, still }: { progress: MotionValue<number>; still: boolean }) {
-  // The hawk drifts across the upper sky while it is out.
-  const hawkLeft = useTransform(progress, (p) => `${still ? 14 : 4 + p * 30}%`);
+  // The osprey climbs the right-hand margin while it is out, where content
+  // does not cover it on wide screens.
+  const ospreyTop = useTransform(progress, (p) => `${still ? 18 : 34 - p * 36}%`);
 
+  // Fainter on phones, where the animals sit behind text.
   return (
-    <div className="absolute inset-0 text-foreground">
-      <Animal progress={progress} time={DAY_TIMES.dawn} className="bottom-[9%] right-[6%] w-20 -scale-x-100 sm:w-32 xl:right-[1%] xl:w-[7vw]">
+    <div className="absolute inset-0 text-foreground max-sm:opacity-60">
+      <Animal progress={progress} time={DAY_TIMES.dawn} className="bottom-[9%] right-[4%] w-28 -scale-x-100 sm:w-48 xl:right-[0.5%] xl:w-[10vw]">
         {HERON}
       </Animal>
-      <motion.div className="absolute top-[16%] w-20 sm:w-28" style={{ left: hawkLeft }}>
+      <motion.div className="absolute right-[5%] w-20 sm:w-28 xl:right-[1%] xl:w-[7vw]" style={{ top: ospreyTop }}>
         <Animal progress={progress} time={DAY_TIMES.day} className="inset-x-0 top-0">
-          {HAWK}
+          {OSPREY}
         </Animal>
       </motion.div>
-      <Animal progress={progress} time={DAY_TIMES.dusk} className="bottom-[11%] left-[5%] w-24 sm:w-40 xl:left-[1%] xl:w-[7.5vw]">
+      <Animal progress={progress} time={DAY_TIMES.dusk} className="bottom-0 left-[3%] w-24 sm:w-40 xl:left-[0.5%] xl:w-[8vw]">
         {DEER}
       </Animal>
       <Animal progress={progress} time={DAY_TIMES.night} className="right-[3%] top-[38%] w-20 sm:w-32 xl:right-[1%] xl:w-[7vw]">
