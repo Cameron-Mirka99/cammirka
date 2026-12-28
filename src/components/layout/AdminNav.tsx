@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { countJobsNeedingAttention, useMaintenanceStatus } from "@/lib/query/useMaintenanceStatus";
 
 const sections = [
   { href: "/admin/archive", label: "Archive" },
@@ -19,6 +20,19 @@ function isActive(pathname: string, href: string) {
     return pathname === "/admin" || pathname.startsWith("/admin/folders");
   }
   return pathname.startsWith(href);
+}
+
+/** Count of maintenance jobs with work waiting; hidden when there are none. */
+function MaintenanceBadge() {
+  const { data } = useMaintenanceStatus();
+  const count = countJobsNeedingAttention(data);
+  if (count === 0) return null;
+  return (
+    <span className="ml-2 inline-flex min-w-5 justify-center rounded-full bg-amber-500 px-1.5 text-xs text-black">
+      {count}
+      <span className="sr-only"> jobs need attention</span>
+    </span>
+  );
 }
 
 /**
@@ -44,6 +58,7 @@ export function AdminNav() {
               )}
             >
               {s.label}
+              {s.href === "/admin/maintenance" && <MaintenanceBadge />}
             </Link>
           );
         })}

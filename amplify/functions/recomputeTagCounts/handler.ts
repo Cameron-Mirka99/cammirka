@@ -1,8 +1,9 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, ScanCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import type { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { getClaims, isAdmin } from "../shared/auth.js";
 import { jsonResponse } from "../shared/response.js";
+import { scanAssignmentCounts, scanCatalogTags } from "../shared/tagCounts.js";
 
 const TAG_CATALOG_TABLE_NAME = process.env.TAG_CATALOG_TABLE_NAME;
 const TAG_ASSIGNMENTS_TABLE_NAME = process.env.TAG_ASSIGNMENTS_TABLE_NAME;
@@ -30,7 +31,7 @@ export const handler = async (
     }
 
     const { counts, totalAssignments } = await scanAssignmentCounts(TAG_ASSIGNMENTS_TABLE_NAME);
-    const tagKeys = await scanCatalogTagKeys(TAG_CATALOG_TABLE_NAME);
+    const tagKeys = (await scanCatalogTags(TAG_CATALOG_TABLE_NAME)).map((tag) => tag.tagKey);
 
     // Every catalog tag gets an explicit count, including 0 for tags with
     // no current assignments -- a missing row here would just mean "still
@@ -61,53 +62,3 @@ export const handler = async (
     return jsonResponse(event, 500, { message: "Failed to recompute tag counts.", error: message }, "POST,OPTIONS");
   }
 };
-
-async function scanAssignmentCounts(tableName: string) {
-  const counts = new Map<string, number>();
-  let totalAssignments = 0;
-  let exclusiveStartKey: Record<string, unknown> | undefined;
-
-  do {
-    const response = await ddb.send(
-      new ScanCommand({
-        TableName: tableName,
-        ProjectionExpression: "tagKey",
-        ExclusiveStartKey: exclusiveStartKey,
-      }),
-    );
-
-    for (const item of response.Items ?? []) {
-      const tagKey = typeof item.tagKey === "string" ? item.tagKey : undefined;
-      if (!tagKey) continue;
-      counts.set(tagKey, (counts.get(tagKey) ?? 0) + 1);
-      totalAssignments += 1;
-    }
-
-    exclusiveStartKey = response.LastEvaluatedKey;
-  } while (exclusiveStartKey);
-
-  return { counts, totalAssignments };
-}
-
-async function scanCatalogTagKeys(tableName: string) {
-  const tagKeys: string[] = [];
-  let exclusiveStartKey: Record<string, unknown> | undefined;
-
-  do {
-    const response = await ddb.send(
-      new ScanCommand({
-        TableName: tableName,
-        ProjectionExpression: "tagKey",
-        ExclusiveStartKey: exclusiveStartKey,
-      }),
-    );
-
-    for (const item of response.Items ?? []) {
-      if (typeof item.tagKey === "string") tagKeys.push(item.tagKey);
-    }
-
-    exclusiveStartKey = response.LastEvaluatedKey;
-  } while (exclusiveStartKey);
-
-  return tagKeys;
-}

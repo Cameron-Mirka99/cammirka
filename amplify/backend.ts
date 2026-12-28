@@ -51,6 +51,7 @@ import { movePhoto } from "./functions/movePhoto/resource.js";
 import { presignBulkUpload } from "./functions/presignBulkUpload/resource.js";
 import { processBulkUpload } from "./functions/processBulkUpload/resource.js";
 import { publicPhotos } from "./functions/publicPhotos/resource.js";
+import { maintenanceStatus } from "./functions/maintenanceStatus/resource.js";
 import { recomputeTagCounts } from "./functions/recomputeTagCounts/resource.js";
 import { removeFolderUser } from "./functions/removeFolderUser/resource.js";
 import { retentionSweep } from "./functions/retentionSweep/resource.js";
@@ -96,6 +97,7 @@ const backend = defineBackend({
   presignBulkUpload,
   processBulkUpload,
   publicPhotos,
+  maintenanceStatus,
   recomputeTagCounts,
   removeFolderUser,
   retentionSweep,
@@ -133,6 +135,7 @@ const allFunctions = [
   backend.movePhoto,
   backend.presignBulkUpload,
   backend.publicPhotos,
+  backend.maintenanceStatus,
   backend.recomputeTagCounts,
   backend.removeFolderUser,
   backend.toggleLike,
@@ -432,6 +435,16 @@ backend.backfillFolderUsers.addEnvironment(
   "FOLDER_USERS_TABLE_NAME",
   folderUsersTable.tableName,
 );
+backend.backfillFolderUsers.addEnvironment("BANNED_USERS_TABLE_NAME", bannedFolderUsersTable.tableName);
+backend.backfillFolderUsers.addEnvironment("FOLDERS_TABLE_NAME", foldersTable.tableName);
+backend.maintenanceStatus.addEnvironment("USER_POOL_ID", backend.auth.resources.userPool.userPoolId);
+backend.maintenanceStatus.addEnvironment("BUCKET_NAME", photoBucket.bucketName);
+backend.maintenanceStatus.addEnvironment("FOLDERS_TABLE_NAME", foldersTable.tableName);
+backend.maintenanceStatus.addEnvironment("FOLDER_USERS_TABLE_NAME", folderUsersTable.tableName);
+backend.maintenanceStatus.addEnvironment("BANNED_USERS_TABLE_NAME", bannedFolderUsersTable.tableName);
+backend.maintenanceStatus.addEnvironment("PHOTO_METADATA_TABLE_NAME", photoMetadataTable.tableName);
+backend.maintenanceStatus.addEnvironment("TAG_CATALOG_TABLE_NAME", tagCatalogTable.tableName);
+backend.maintenanceStatus.addEnvironment("TAG_ASSIGNMENTS_TABLE_NAME", tagAssignmentsTable.tableName);
 backend.backfillPhotoDimensions.addEnvironment(
   "BUCKET_NAME",
   photoBucket.bucketName,
@@ -554,6 +567,25 @@ invitesTable.grantReadData(backend.acceptInvite.resources.lambda);
 folderUsersTable.grantReadWriteData(backend.acceptInvite.resources.lambda);
 folderUsersTable.grantReadData(backend.listFolderUsers.resources.lambda);
 folderUsersTable.grantReadWriteData(backend.backfillFolderUsers.resources.lambda);
+bannedFolderUsersTable.grantReadData(backend.backfillFolderUsers.resources.lambda);
+foldersTable.grantReadData(backend.backfillFolderUsers.resources.lambda);
+for (const table of [
+  foldersTable,
+  folderUsersTable,
+  bannedFolderUsersTable,
+  photoMetadataTable,
+  tagCatalogTable,
+  tagAssignmentsTable,
+]) {
+  table.grantReadData(backend.maintenanceStatus.resources.lambda);
+}
+photoBucket.grantRead(backend.maintenanceStatus.resources.lambda);
+backend.maintenanceStatus.resources.lambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ["cognito-idp:ListUsers"],
+    resources: [backend.auth.resources.userPool.userPoolArn],
+  }),
+);
 photoBucket.grantRead(backend.backfillPhotoDimensions.resources.lambda);
 photoMetadataTable.grantReadWriteData(backend.backfillPhotoDimensions.resources.lambda);
 folderUsersTable.grantReadData(backend.listUserFolders.resources.lambda);
@@ -812,6 +844,13 @@ const recomputeTagCountsIntegration = new LambdaIntegration(
 );
 const recomputeTagCountsResource = restApi.root.addResource("recompute-tag-counts");
 recomputeTagCountsResource.addMethod("POST", recomputeTagCountsIntegration, {
+  authorizationType: AuthorizationType.COGNITO,
+  authorizer,
+});
+
+const maintenanceStatusIntegration = new LambdaIntegration(backend.maintenanceStatus.resources.lambda);
+const maintenanceStatusResource = restApi.root.addResource("maintenance-status");
+maintenanceStatusResource.addMethod("GET", maintenanceStatusIntegration, {
   authorizationType: AuthorizationType.COGNITO,
   authorizer,
 });

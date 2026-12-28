@@ -105,6 +105,10 @@ directly in `amplify/`:
   recently added photos instead of the default shuffled sample — used by
   Archive's "Newest" strip.
 
+**Maintenance status**: Admin → Maintenance checks on load which jobs have
+work waiting (`GET /maintenance-status`, read-only), and the admin nav shows
+how many. Needs a backend deploy before it reports anything.
+
 **Tag management**: Admin → Tags creates, renames, merges and deletes tags
 through `/tag-catalog` (`action: create | rename | delete`). Large renames are
 split across several requests; repeating an interrupted one finishes it.
