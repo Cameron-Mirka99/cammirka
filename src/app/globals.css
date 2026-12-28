@@ -7,10 +7,13 @@
   --background: #15170f;
   --surface: #1c1f16;
   --foreground: #ece7d8;
-  --muted: #a3a190;
+  --muted: #c0bdaa;
   --border: #2d3123;
   --accent: #8a9a6e;
   --accent-warm: #c17f3a;
+  /* Strength of the woodland backdrop's sky wash and artwork. */
+  --sky-tint-strength: 0.22;
+  --sky-art-strength: 0.4;
 }
 
 [data-theme="light"] {
@@ -21,6 +24,9 @@
   --border: #e1dbc7;
   --accent: #51633f;
   --accent-warm: #a4631f;
+  /* Paler than dark mode so text stays easy to read. */
+  --sky-tint-strength: 0.14;
+  --sky-art-strength: 0.28;
 }
 
 @theme inline {

@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Header } from "@/components/layout/Header";
+import { SkyBackground } from "@/components/background/SkyBackground";
 import { noFlashThemeScript } from "@/lib/theme/ThemeProvider";
 
 const fraunces = Fraunces({
@@ -38,6 +39,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <Providers>
+          <SkyBackground />
           <Header />
           <main className="flex-1">{children}</main>
         </Providers>

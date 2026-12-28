@@ -94,7 +94,7 @@ function ArchiveContent() {
         </p>
       </header>
 
-      <div className="sticky top-16 z-30 -mx-5 mb-8 flex gap-2 overflow-x-auto bg-background/90 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="sticky top-16 z-30 -mx-5 mb-8 flex gap-2 overflow-x-auto bg-background/60 px-5 py-3 backdrop-blur-lg sm:-mx-8 sm:px-8">
         <TagPill active={!tag} label="All" onClick={() => applyTag(undefined)} />
         {mainTags.map((t) => (
           <TagPill
