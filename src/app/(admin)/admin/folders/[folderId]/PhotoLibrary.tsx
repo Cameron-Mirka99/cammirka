@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAdminFolders } from "@/lib/query/useAdminFolders";
 import { usePopularTagLabels } from "@/lib/query/useTags";
 import {
+  storageKeyOf,
   useAdminFolderPhotos,
   useDeletePhotoMutation,
   useMovePhotoMutation,
@@ -230,14 +231,14 @@ export function PhotoLibrary({ folderId }: { folderId: string }) {
             selected={selectedKeys.has(photo.key)}
             onToggle={() => toggleSelect(photo.key)}
             destinationFolderId={destinationFolderId}
-            onDelete={() => deletePhoto.mutate(photo.key)}
+            onDelete={() => deletePhoto.mutate(storageKeyOf(photo))}
             onMove={() =>
               destinationFolderId &&
-              movePhoto.mutate({ sourceKey: photo.key, destinationFolderId })
+              movePhoto.mutate({ sourceKey: storageKeyOf(photo), destinationFolderId })
             }
             onDuplicate={() =>
               destinationFolderId &&
-              duplicatePhoto.mutate({ sourceKey: photo.key, destinationFolderId })
+              duplicatePhoto.mutate({ sourceKey: storageKeyOf(photo), destinationFolderId })
             }
             onSaveTags={(tags) => updateTags.mutate({ photoKey: photo.key, tags })}
             tagSuggestions={tagSuggestions}

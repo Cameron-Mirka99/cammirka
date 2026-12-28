@@ -24,6 +24,15 @@ export function useAdminFolderPhotos(folderId: string | null) {
   });
 }
 
+/**
+ * The S3 object key that delete, move and duplicate must be given. `key` has
+ * no full/ segment, so the backend reads it as a legacy object, and deleting
+ * it silently does nothing for any photo stored under full/.
+ */
+export function storageKeyOf(photo: Photo) {
+  return photo.storageKey ?? photo.key;
+}
+
 function usePhotoListMutation(folderId: string) {
   const client = useQueryClient();
   const key = queryKeys.adminFolderPhotos(folderId);
@@ -40,12 +49,12 @@ function usePhotoListMutation(folderId: string) {
 export function useDeletePhotoMutation(folderId: string) {
   const { client, key, snapshot, rollback } = usePhotoListMutation(folderId);
   return useMutation({
-    mutationFn: (photoKey: string) => deletePhoto(photoKey),
-    onMutate: async (photoKey: string) => {
+    mutationFn: (storageKey: string) => deletePhoto(storageKey),
+    onMutate: async (storageKey: string) => {
       await client.cancelQueries({ queryKey: key });
       const previous = snapshot();
       client.setQueryData<Photo[]>(key, (prev) =>
-        prev?.filter((p) => p.key !== photoKey) ?? []
+        prev?.filter((p) => storageKeyOf(p) !== storageKey) ?? []
       );
       return { previous };
     },
@@ -63,7 +72,7 @@ export function useMovePhotoMutation(folderId: string) {
       await client.cancelQueries({ queryKey: key });
       const previous = snapshot();
       client.setQueryData<Photo[]>(key, (prev) =>
-        prev?.filter((p) => p.key !== sourceKey) ?? []
+        prev?.filter((p) => storageKeyOf(p) !== sourceKey) ?? []
       );
       return { previous };
     },
