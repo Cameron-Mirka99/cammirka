@@ -52,7 +52,8 @@ The woodland backdrop follows the visitor's calendar (Northern hemisphere,
 whole months): snow in winter, a few maple seeds in spring, fireflies on summer
 evenings, falling leaves in autumn. To preview another season, add
 `?season=spring`, `summer`, `autumn` or `winter` to the page address and load
-the page.
+the page. Under `npm run dev`, a "Season" button at the bottom right also steps
+through them without reloading; the live site does not have it.
 
 ## Structure
 

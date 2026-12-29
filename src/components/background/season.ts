@@ -5,6 +5,7 @@
 
 export type Season = "spring" | "summer" | "autumn" | "winter";
 
+/** In the order of the year, so each is followed by the next. */
 const SEASONS: readonly Season[] = ["spring", "summer", "autumn", "winter"];
 
 /**
@@ -35,6 +36,11 @@ export function seasonFor(date: Date, search = ""): Season {
   const asked = new URLSearchParams(search).get("season");
   const preview = SEASONS.find((season) => season === asked);
   return preview ?? SEASON_BY_MONTH[date.getMonth()];
+}
+
+/** The season that follows `season`, wrapping from winter back to spring. */
+export function nextSeason(season: Season): Season {
+  return SEASONS[(SEASONS.indexOf(season) + 1) % SEASONS.length];
 }
 
 /**

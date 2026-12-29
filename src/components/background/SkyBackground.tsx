@@ -5,6 +5,7 @@ import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { Ground } from "./Ground";
 import { Ridges } from "./Ridges";
 import { SeasonParticles } from "./SeasonParticles";
+import { SeasonToggle } from "./SeasonToggle";
 import { SideTrunks } from "./SideTrunks";
 import { SunMoon } from "./SunMoon";
 import { Wildlife } from "./Wildlife";
@@ -25,11 +26,11 @@ import { useSkyProgress } from "./useSkyProgress";
 export function SkyBackground() {
   const progress = useSkyProgress();
   const still = useReducedMotion();
-  const season = useSeason();
+  const [season, setSeason] = useSeason();
   const tint = useTransform(progress, SKY_TINT_STOPS, skyTints(season));
   const depth = useTransform(progress, (p) => depthAt(p, still));
 
-  return (
+  const backdrop = (
     <div aria-hidden="true" data-season={season ?? undefined} className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden">
       <motion.div
         className="absolute inset-0 opacity-[var(--sky-tint-strength)]"
@@ -44,5 +45,13 @@ export function SkyBackground() {
       </div>
       {season && <SeasonParticles season={season} progress={progress} still={still} />}
     </div>
+  );
+
+  return (
+    <>
+      {backdrop}
+      {/* Local development only; Next drops it from the production build. */}
+      {process.env.NODE_ENV === "development" && <SeasonToggle season={season} onChange={setSeason} />}
+    </>
   );
 }
