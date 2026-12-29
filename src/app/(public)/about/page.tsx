@@ -6,18 +6,7 @@ import { fetchPublicPhotos } from "@/lib/api/photos";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { TextEffect } from "@/components/motion/TextEffect";
 import { Reveal } from "@/components/motion/Reveal";
-
-const locations = [
-  { name: "Olentangy Trail", query: "Olentangy Trail, Columbus, OH" },
-  { name: "Highbanks Metro Park", query: "Highbanks Metro Park, Lewis Center, OH" },
-  { name: "Char-Mar Ridge Park", query: "Char-Mar Ridge Park, Lewis Center, OH" },
-  { name: "Hoover Nature Preserve", query: "Hoover Nature Preserve, Galena, OH" },
-  { name: "Hogback Ridge Park", query: "Hogback Ridge Park, Sunbury, OH" },
-  {
-    name: "Alum Creek Below Dam Recreation Area",
-    query: "Alum Creek Below Dam Recreation Area, Galena, OH",
-  },
-];
+import { FieldGrounds } from "@/components/about/FieldGrounds";
 
 const gearItems = [
   { name: "Canon R5 Mark II", description: "Primary body for speed, reach, and low-light flexibility." },
@@ -39,9 +28,6 @@ const gearItems = [
   },
   { name: "Peak Design Cuff Camera Wrist Strap", description: "Simple, practical, and always attached." },
 ];
-
-const mapsSearchUrl = (query: string) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
 function useAboutHeroPhoto() {
   return useQuery({
@@ -134,30 +120,7 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <Reveal>
-          <h2 className="font-serif text-xl italic">Field Grounds</h2>
-        </Reveal>
-        <ul className="mt-6 divide-y divide-border border-y border-border">
-          {locations.map((loc, index) => (
-            <li key={loc.name}>
-              <Reveal delay={index * 0.06} y={14}>
-                <a
-                  href={mapsSearchUrl(loc.query)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between py-4 text-sm transition-colors hover:text-accent"
-                >
-                  <span>{loc.name}</span>
-                  <span className="text-xs uppercase tracking-wide text-muted">
-                    View map ↗
-                  </span>
-                </a>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <FieldGrounds />
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <Reveal>

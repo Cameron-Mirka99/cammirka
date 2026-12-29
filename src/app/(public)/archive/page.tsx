@@ -10,13 +10,12 @@ import { fetchPublicPhotos } from "@/lib/api/photos";
 import { usePhotoFeed } from "@/lib/query/usePhotoFeed";
 import { useSecondaryTags } from "@/lib/query/useTags";
 import { PhotoGrid } from "@/components/gallery/PhotoGrid";
+import { NewestStrip } from "@/components/gallery/NewestStrip";
 import { MoreTagsMenu } from "@/components/ui/MoreTagsMenu";
 import { photoHref, setPhotoSequence } from "@/components/viewer/photoSequence";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { SlidingNumber } from "@/components/motion/SlidingNumber";
 import { TextShimmer } from "@/components/motion/TextShimmer";
 import { GlowEffect } from "@/components/motion/GlowEffect";
-import { getPhotoTitle } from "@/lib/photoTitle";
 
 const NEWEST_COUNT = 8;
 
@@ -84,17 +83,17 @@ function ArchiveContent() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-24 pt-28 sm:px-8 xl:max-w-none xl:w-[clamp(1152px,82vw,2560px)]">
-      <header className="mb-8">
+    <div className="mx-auto max-w-6xl px-5 pb-24 pt-20 sm:px-8 xl:max-w-none xl:w-[clamp(1152px,82vw,2560px)]">
+      <header className="mb-2 flex items-baseline gap-4">
         <h1 className="font-serif text-3xl italic">Archive</h1>
-        <p className="mt-2 text-sm text-muted">
+        <p className="text-sm text-muted">
           <SlidingNumber value={photos.length} /> frame
           {photos.length === 1 ? "" : "s"}
           {tag ? ` tagged "${tag}"` : ""}
         </p>
       </header>
 
-      <div className="sticky top-16 z-30 -mx-5 mb-8 flex gap-2 overflow-x-auto bg-background/60 px-5 py-3 backdrop-blur-lg sm:-mx-8 sm:px-8">
+      <div className="sticky top-16 z-30 -mx-5 mb-5 flex gap-2 overflow-x-auto bg-background/60 px-5 py-3 backdrop-blur-lg sm:-mx-8 sm:px-8">
         <TagPill active={!tag} label="All" onClick={() => applyTag(undefined)} />
         {mainTags.map((t) => (
           <TagPill
@@ -108,19 +107,15 @@ function ArchiveContent() {
       </div>
 
       {showNewest && (
-        <section className="mb-14">
+        <section className="mb-10">
           <h2 className="mb-4 font-serif text-xl italic text-foreground">
             Newest
           </h2>
-          <div className="flex gap-4 overflow-x-auto pb-2">
-            {newestPhotos.map((photo, index) => (
-              <NewestCard
-                key={photo.key}
-                photo={photo}
-                onOpen={() => openPhoto(newestPhotos, index)}
-              />
-            ))}
-          </div>
+          <NewestStrip
+            key={tag ?? "all"}
+            photos={newestPhotos}
+            onOpen={(index) => openPhoto(newestPhotos, index)}
+          />
         </section>
       )}
 
@@ -152,40 +147,6 @@ function ArchiveContent() {
         </p>
       )}
     </div>
-  );
-}
-
-function NewestCard({
-  photo,
-  onOpen,
-}: {
-  photo: Photo;
-  onOpen: () => void;
-}) {
-  const previewUrl = photo.thumbnailUrl ?? photo.url;
-  const [loaded, setLoaded] = useState(false);
-  const ratio = photo.width && photo.height ? photo.width / photo.height : 4 / 5;
-
-  return (
-    <button
-      onClick={onOpen}
-      data-lightbox-origin={photo.key}
-      className="group relative h-56 shrink-0 overflow-hidden rounded-sm bg-surface xl:h-64 2xl:h-72"
-      style={{ aspectRatio: ratio }}
-    >
-      {!loaded && <Skeleton className="absolute inset-0" />}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={previewUrl}
-        alt={getPhotoTitle(photo)}
-        loading="lazy"
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        className={`h-full w-full object-cover transition-opacity duration-500 ease-out group-hover:scale-[1.02] ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
-      />
-    </button>
   );
 }
 

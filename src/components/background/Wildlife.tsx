@@ -30,21 +30,23 @@ export function Wildlife({ progress, still }: { progress: MotionValue<number>; s
   // does not cover it on wide screens.
   const ospreyTop = useTransform(progress, (p) => `${still ? 18 : 34 - p * 36}%`);
 
-  // Fainter on phones, where the animals sit behind text.
+  // Animals hug the screen edges. Only from 2xl up is the page margin wide
+  // enough to hold them, so below that they are smaller and fainter to stay out
+  // of the way of the content they can pass behind.
   return (
-    <div className="absolute inset-0 text-foreground max-sm:opacity-60">
-      <Animal progress={progress} time={DAY_TIMES.dawn} className="bottom-[9%] right-[4%] w-28 -scale-x-100 sm:w-48 xl:right-[0.5%] xl:w-[10vw]">
+    <div className="absolute inset-0 text-foreground max-2xl:opacity-60">
+      <Animal progress={progress} time={DAY_TIMES.dawn} className="bottom-0 right-[0.5%] w-16 -scale-x-100 sm:w-24 2xl:w-[8vw]">
         {HERON}
       </Animal>
-      <motion.div className="absolute right-[5%] w-20 sm:w-28 xl:right-[1%] xl:w-[7vw]" style={{ top: ospreyTop }}>
+      <motion.div className="absolute right-[0.5%] w-16 sm:w-24 2xl:w-[7vw]" style={{ top: ospreyTop }}>
         <Animal progress={progress} time={DAY_TIMES.day} className="inset-x-0 top-0">
           {OSPREY}
         </Animal>
       </motion.div>
-      <Animal progress={progress} time={DAY_TIMES.dusk} className="bottom-0 left-[3%] w-24 sm:w-40 xl:left-[0.5%] xl:w-[8vw]">
+      <Animal progress={progress} time={DAY_TIMES.dusk} className="bottom-0 left-[0.5%] w-20 sm:w-28 2xl:w-[8vw]">
         {DEER}
       </Animal>
-      <Animal progress={progress} time={DAY_TIMES.night} className="right-[3%] top-[38%] w-20 sm:w-32 xl:right-[1%] xl:w-[7vw]">
+      <Animal progress={progress} time={DAY_TIMES.night} className="right-[0.5%] top-[38%] w-16 sm:w-24 2xl:w-[7vw]">
         {OWL}
       </Animal>
     </div>

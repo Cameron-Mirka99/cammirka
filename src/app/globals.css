@@ -4,6 +4,8 @@
 @source "..";
 
 :root {
+  /* Makes scrollbars and other browser-drawn controls match the theme. */
+  color-scheme: dark;
   --background: #15170f;
   --surface: #1c1f16;
   --foreground: #ece7d8;
@@ -17,6 +19,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --background: #faf7ef;
   --surface: #f1ecdf;
   --foreground: #211f16;
