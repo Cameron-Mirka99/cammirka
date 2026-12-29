@@ -2,23 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { updateUserAttributes } from "aws-amplify/auth";
-import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { fetchPublicPhotos } from "@/lib/api/photos";
-import { Skeleton } from "@/components/ui/Skeleton";
-
-function useBackgroundPhoto() {
-  return useQuery({
-    queryKey: ["account-background"],
-    queryFn: async () => (await fetchPublicPhotos({ limit: 1 })).photos[0] ?? null,
-    staleTime: 10 * 60_000,
-  });
-}
 
 export default function AccountPage() {
   const { user, refresh } = useAuth();
-  const { data: background } = useBackgroundPhoto();
-  const [backgroundLoaded, setBackgroundLoaded] = useState(false);
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -61,22 +48,8 @@ export default function AccountPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5">
-      {background && !backgroundLoaded && <Skeleton className="absolute inset-0" />}
-      {background && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={background.url}
-          alt=""
-          onLoad={() => setBackgroundLoaded(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-            backgroundLoaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      )}
-      <div className="absolute inset-0 bg-black/50" />
-
-      <div className="relative z-10 w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-xl">
+    <div className="flex min-h-screen items-center justify-center px-5">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-xl">
         <h1 className="font-serif text-2xl italic text-foreground">Account</h1>
         <p className="mt-2 text-sm text-muted">Update your name on file.</p>
 
