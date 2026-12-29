@@ -7,7 +7,7 @@ import { fetchAllFolders, fetchUserFolders } from "@/lib/api/folders";
 import { fetchFolderPhotos, toggleLike } from "@/lib/api/photos";
 import { ApiError } from "@/lib/api/client";
 import { PhotoGrid } from "@/components/gallery/PhotoGrid";
-import { FolderSelector } from "@/components/ui/FolderSelector";
+import { GallerySwitcher } from "@/components/ui/GallerySwitcher";
 import type { Photo } from "@/lib/api/types";
 
 type FolderOption = {
@@ -235,7 +235,7 @@ export default function MyPhotosPage() {
 
       {folders && folders.length > 1 && (
         <div className="mb-8">
-          <FolderSelector
+          <GallerySwitcher
             folders={folders}
             selectedFolderId={selectedFolderId}
             onSelect={setSelectedFolderId}
