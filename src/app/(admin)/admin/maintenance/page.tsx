@@ -1,6 +1,7 @@
 /** Admin maintenance page: checks on load which jobs have work waiting. */
 "use client";
 
+import { SeasonSchedule } from "@/components/admin/SeasonSchedule";
 import { DimensionsCard } from "@/components/maintenance/DimensionsCard";
 import { FolderMappingsCard } from "@/components/maintenance/FolderMappingsCard";
 import { RetentionSweepCard } from "@/components/maintenance/RetentionSweepCard";
@@ -23,6 +24,7 @@ export default function MaintenancePage() {
       <TagCountsCard />
       <StuckUploadsCard />
       <RetentionSweepCard />
+      <SeasonSchedule />
     </div>
   );
 }

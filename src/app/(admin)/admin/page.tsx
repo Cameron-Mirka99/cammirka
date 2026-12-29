@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { SeasonSchedule } from "@/components/admin/SeasonSchedule";
 import { useAdminFolders, useCreateFolder } from "@/lib/query/useAdminFolders";
 
 export default function AdminFoldersPage() {
@@ -57,8 +56,6 @@ export default function AdminFoldersPage() {
           Each folder is a private gallery you can invite clients into.
         </p>
       </div>
-
-      <SeasonSchedule />
 
       <section className="rounded-lg border border-border p-5">
         <h2 className="text-sm font-medium uppercase tracking-wide text-muted">
