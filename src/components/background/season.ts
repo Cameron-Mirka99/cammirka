@@ -38,6 +38,28 @@ export function seasonFor(date: Date, search = ""): Season {
   return preview ?? SEASON_BY_MONTH[date.getMonth()];
 }
 
+export type SeasonStart = { season: Season; date: Date; daysAway: number };
+
+const MS_PER_DAY = 86_400_000;
+
+/**
+ * The next four season changes after `today`, soonest first.
+ *
+ * @param today any time on the current day; a season starting today is not
+ *   listed until its turn comes round again next year.
+ */
+export function seasonStarts(today: Date): SeasonStart[] {
+  const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Array.from({ length: 12 }, (_, i) => new Date(today.getFullYear(), today.getMonth() + i + 1, 1))
+    .filter((date) => SEASON_BY_MONTH[date.getMonth()] !== SEASON_BY_MONTH[(date.getMonth() + 11) % 12])
+    .map((date) => ({
+      season: SEASON_BY_MONTH[date.getMonth()],
+      date,
+      // Rounded, because a clock change makes one day an hour short or long.
+      daysAway: Math.round((date.getTime() - midnight.getTime()) / MS_PER_DAY),
+    }));
+}
+
 /** The season that follows `season`, wrapping from winter back to spring. */
 export function nextSeason(season: Season): Season {
   return SEASONS[(SEASONS.indexOf(season) + 1) % SEASONS.length];
