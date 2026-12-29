@@ -28,6 +28,9 @@
   --leaf-deep-1: #6f9450;
   --leaf-deep-2: #557a42;
   --bud: #d9e89a;
+  /* The woods themselves: pale with new growth in spring, deep in summer. */
+  --spring-green: #abc872;
+  --summer-green: #4e7843;
   --seed-1: #b9a35e;
   --seed-2: #9fae6a;
   --firefly: #f0cd6e;
@@ -59,6 +62,8 @@
   --leaf-deep-1: #35561f;
   --leaf-deep-2: #476b2a;
   --bud: #8aa823;
+  --spring-green: #85a63c;
+  --summer-green: #2c4d24;
   --seed-1: #8a6d1f;
   --seed-2: #5f7230;
   /* A small light is hard to see on cream, so it is deeper and at full strength. */
@@ -67,7 +72,18 @@
   --firefly-glow: 80%;
 }
 
-/* Ridge colors for the seasons that change the hills. */
+/*
+ * Scenery colors by season. Spring and summer swap the accent inside the
+ * backdrop only, which recolors hills, trunks and branches together.
+ */
+[data-season="spring"] {
+  --accent: var(--spring-green);
+}
+
+[data-season="summer"] {
+  --accent: var(--summer-green);
+}
+
 [data-season="autumn"] {
   --ridge-far: color-mix(in srgb, var(--accent) 20%, var(--leaf-3));
   --ridge-middle: color-mix(in srgb, var(--accent) 20%, var(--leaf-1));

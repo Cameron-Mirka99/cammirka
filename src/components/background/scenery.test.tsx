@@ -53,9 +53,17 @@ describe("snowPath", () => {
 });
 
 describe("skyTints", () => {
-  it("cools the winter sky and keeps the usual one otherwise", () => {
-    expect(skyTints("winter")).not.toEqual(skyTints(null));
-    expect(skyTints("summer")).toEqual(skyTints(null));
-    expect(skyTints("winter")).toHaveLength(skyTints(null).length);
+  /** Rough brightness of a "#rrggbb" color. */
+  const brightness = (hex: string) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0);
+  const seasons: Season[] = ["spring", "summer", "autumn", "winter"];
+
+  it("gives every season a color for each time of day", () => {
+    for (const season of seasons) expect(skyTints(season)).toHaveLength(skyTints(null).length);
+  });
+
+  it("is lighter in spring than in summer all through the day", () => {
+    skyTints("spring").forEach((color, i) => {
+      expect(brightness(color)).toBeGreaterThan(brightness(skyTints("summer")[i]));
+    });
   });
 });

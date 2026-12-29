@@ -29,18 +29,23 @@ export const DAY_TIMES = { dawn: 0, day: 0.33, dusk: 0.66, night: 1 } as const;
 /** The times of day at which the sky wash has a set color. */
 export const SKY_TINT_STOPS = [DAY_TIMES.dawn, DAY_TIMES.day, DAY_TIMES.dusk, DAY_TIMES.night];
 
-/** Sky wash laid over the base green: warm at dawn and dusk. */
-const SKY_TINTS = ["#c17f3a", "#6d8250", "#a4531f", "#0c2a2c"];
+/**
+ * Sky wash laid over the base green, used until the season is known. Dawn and
+ * dusk are warm but muted: a strong orange drowns the scenery and the season.
+ */
+const SKY_TINTS = ["#a38d68", "#6d8250", "#8c684c", "#0c2a2c"];
 
-/** Seasons whose light differs; the others use the usual sky. */
-const SEASON_TINTS: Partial<Record<Season, string[]>> = {
-  autumn: ["#d08a35", "#a8843a", "#a8461c", "#2a1c22"],
-  winter: ["#a87f8c", "#6f8c9c", "#7a5f86", "#0e2440"],
+/** Each season's light: spring pale and fresh, summer deep, autumn golden. */
+const SEASON_TINTS: Record<Season, string[]> = {
+  spring: ["#a9a878", "#a6c26a", "#948258", "#14332c"],
+  summer: ["#7c7c52", "#3c6134", "#705c3e", "#08251f"],
+  autumn: ["#b0915c", "#998844", "#94603f", "#2a1c22"],
+  winter: ["#98868f", "#6f8c9c", "#76637f", "#0e2440"],
 };
 
 /** One wash color per stop, for the season shown (null before it is known). */
 export function skyTints(season: Season | null): string[] {
-  return (season && SEASON_TINTS[season]) || SKY_TINTS;
+  return season ? SEASON_TINTS[season] : SKY_TINTS;
 }
 
 /** Keeps `value` inside [min, max]. */
