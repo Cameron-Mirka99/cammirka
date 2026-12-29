@@ -48,6 +48,9 @@ folder/photo first.
 
 ## Seasonal backdrop
 
+Scrolling carries the backdrop from dawn towards night. Only the Archive gets
+all the way there; other pages stop in the afternoon.
+
 The woodland backdrop follows the visitor's calendar (Northern hemisphere,
 whole months): snow in winter, a few maple seeds in spring, fireflies on summer
 evenings, falling leaves in autumn. To preview another season, add

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  AFTERNOON,
   DAY_LENGTH_PX,
   MIN_DAY_MS,
+  dayLimitFor,
   presenceAt,
   progressForScroll,
   stepToward,
@@ -16,6 +18,23 @@ describe("progressForScroll", () => {
   it("holds at dawn and night outside the day", () => {
     expect(progressForScroll(-80)).toBe(0);
     expect(progressForScroll(DAY_LENGTH_PX * 3)).toBe(1);
+  });
+});
+
+describe("dayLimitFor", () => {
+  it("lets the Archive and its photos reach night", () => {
+    expect(dayLimitFor("/archive")).toBe(1);
+    expect(dayLimitFor("/archive/photo/birds/heron.jpg")).toBe(1);
+  });
+
+  it("stops every other page in the afternoon", () => {
+    for (const path of ["/", "/about", "/login", "/admin/archive", "/archived"]) {
+      expect(dayLimitFor(path)).toBe(AFTERNOON);
+    }
+  });
+
+  it("holds the sky at the limit however far the page scrolls", () => {
+    expect(progressForScroll(DAY_LENGTH_PX * 3, AFTERNOON)).toBe(AFTERNOON);
   });
 });
 

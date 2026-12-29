@@ -12,7 +12,10 @@ import type { Season } from "./season";
  * distance, not a share of the page: a short page only reaches morning instead
  * of racing to night, and "Load more" cannot make the sky jump backwards.
  */
-export const DAY_LENGTH_PX = 2400;
+export const DAY_LENGTH_PX = 4800;
+
+/** As late as the day gets outside the Archive: afternoon, short of dusk. */
+export const AFTERNOON = 0.5;
 
 /** A full day never plays faster than this, however far the scroll jumps. */
 export const MIN_DAY_MS = 1500;
@@ -53,9 +56,17 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Time of day for a scroll offset; holds at night past the end of the day. */
-export function progressForScroll(scrollY: number): number {
-  return clamp(scrollY / DAY_LENGTH_PX, 0, 1);
+/**
+ * The latest time of day a page can reach. Only the Archive, including a photo
+ * opened from it, goes all the way to night.
+ */
+export function dayLimitFor(pathname: string): number {
+  return /^\/archive(\/|$)/.test(pathname) ? DAY_TIMES.night : AFTERNOON;
+}
+
+/** Time of day for a scroll offset; holds at `limit` however far past it. */
+export function progressForScroll(scrollY: number, limit: number = DAY_TIMES.night): number {
+  return clamp(scrollY / DAY_LENGTH_PX, 0, limit);
 }
 
 /**
