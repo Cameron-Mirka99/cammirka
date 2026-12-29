@@ -23,6 +23,11 @@
   --leaf-1: #d9892f;
   --leaf-2: #b5522a;
   --leaf-3: #c9a23c;
+  --leaf-young-1: #c4dc72;
+  --leaf-young-2: #a9cc5c;
+  --leaf-deep-1: #6f9450;
+  --leaf-deep-2: #557a42;
+  --bud: #d9e89a;
   --seed-1: #b9a35e;
   --seed-2: #9fae6a;
   --firefly: #f0cd6e;
@@ -49,6 +54,11 @@
   --leaf-1: #b96a12;
   --leaf-2: #9c3b17;
   --leaf-3: #94761a;
+  --leaf-young-1: #7fa01c;
+  --leaf-young-2: #96b52e;
+  --leaf-deep-1: #35561f;
+  --leaf-deep-2: #476b2a;
+  --bud: #8aa823;
   --seed-1: #8a6d1f;
   --seed-2: #5f7230;
   /* A small light is hard to see on cream, so it is deeper and at full strength. */

@@ -1,7 +1,8 @@
 /**
- * Where the leaves of a framing tree sit: in clumps at the crown and at the
- * ends of its branches and twigs, so the trunk and limbs still show between.
- * Coordinates match the 200 x 900 drawing of one trunk column.
+ * The foliage of a framing tree: where its leaves sit, and how that differs by
+ * season. Leaves grow in clumps at the crown and at the ends of branches and
+ * twigs, so the trunk and limbs still show between. Coordinates match the
+ * 200 x 900 drawing of one trunk column.
  */
 
 /** A clump of foliage: its centre, how far it spreads, and how many leaves. */
@@ -35,27 +36,53 @@ export type Leaf = {
   index: number;
 };
 
+/** How thick a season's clumps are, as multiples of the clumps above. */
+export type Growth = { share: number; spread: number; scale: number };
+
 /** The turn, in degrees, that spaces points evenly round a spiral. */
 const GOLDEN_ANGLE = 137.5;
 
 /** Spreads one clump's leaves in a spiral, each turned its own way. */
-function leavesOf({ x, y, spread, leaves }: Cluster, cluster: number): Leaf[] {
-  return Array.from({ length: leaves }, (_, index) => {
-    const angle = index * GOLDEN_ANGLE + cluster * 40;
-    const radians = (angle * Math.PI) / 180;
-    const distance = spread * Math.sqrt((index + 0.5) / leaves);
+function leavesOf(clump: Cluster, cluster: number, growth: Growth): Leaf[] {
+  const count = Math.round(clump.leaves * growth.share);
+  return Array.from({ length: count }, (_, index) => {
+    const radians = ((index * GOLDEN_ANGLE + cluster * 40) * Math.PI) / 180;
+    const distance = clump.spread * growth.spread * Math.sqrt((index + 0.5) / count);
     return {
       // Wider than tall, as foliage hangs. Rounded so server and browser agree.
-      x: Math.round((x + Math.cos(radians) * distance * 1.15) * 10) / 10,
-      y: Math.round((y + Math.sin(radians) * distance * 0.8) * 10) / 10,
+      x: Math.round((clump.x + Math.cos(radians) * distance * 1.15) * 10) / 10,
+      y: Math.round((clump.y + Math.sin(radians) * distance * 0.8) * 10) / 10,
       // Unrelated to the spiral, or a clump reads as a flower.
       angle: (index * 83 + cluster * 29) % 180,
-      scale: 0.9 + ((index * 7) % 5) * 0.12,
+      scale: growth.scale * (0.9 + ((index * 7) % 5) * 0.12),
       cluster,
       index,
     };
   });
 }
 
-/** Every leaf on one tree. */
-export const CANOPY_LEAVES: Leaf[] = CLUSTERS.flatMap(leavesOf);
+/** Every leaf on one tree, grown as thickly as `growth` asks. */
+function grow(growth: Growth): Leaf[] {
+  return CLUSTERS.flatMap((clump, cluster) => leavesOf(clump, cluster, growth));
+}
+
+export type Foliage = { leaves: Leaf[]; colors: string[] };
+
+/** Spring is thin and bright, summer thick and deep, autumn turning. */
+export const FOLIAGE: Record<"spring" | "summer" | "autumn", Foliage> = {
+  spring: {
+    leaves: grow({ share: 0.4, spread: 1.05, scale: 0.75 }),
+    colors: ["var(--leaf-young-1)", "var(--leaf-young-2)"],
+  },
+  summer: {
+    leaves: grow({ share: 1.7, spread: 1.2, scale: 1.35 }),
+    colors: ["var(--leaf-deep-1)", "var(--leaf-deep-2)"],
+  },
+  autumn: {
+    leaves: grow({ share: 1, spread: 1, scale: 1 }),
+    colors: ["var(--leaf-1)", "var(--leaf-2)", "var(--leaf-3)"],
+  },
+};
+
+/** Spring's unopened buds, reaching a little past its leaves. */
+export const BUDS: Leaf[] = grow({ share: 0.25, spread: 1.2, scale: 1 });
