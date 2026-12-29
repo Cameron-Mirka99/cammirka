@@ -30,6 +30,9 @@
   --seed-2: #9fae6a;
   --fluff: #e8e6da;
   --firefly: #f0cd6e;
+  /* Fireflies have their own strength, and how solid their glow is. */
+  --firefly-strength: 0.7;
+  --firefly-glow: 55%;
 }
 
 [data-theme="light"] {
@@ -56,7 +59,10 @@
   --seed-1: #8a6d1f;
   --seed-2: #5f7230;
   --fluff: #6f7a66;
-  --firefly: #c07c00;
+  /* A small light is hard to see on cream, so it is deeper and at full strength. */
+  --firefly: #a85500;
+  --firefly-strength: 1;
+  --firefly-glow: 80%;
 }
 
 /* Ridge colors for the seasons that change the hills. */

@@ -24,7 +24,7 @@ function Firefly({ fly, mirrored, still }: { fly: (typeof FIREFLIES)[number]; mi
   return (
     <span
       data-particle="firefly"
-      className={`absolute rounded-full bg-[var(--firefly)] shadow-[0_0_10px_4px_color-mix(in_srgb,var(--firefly)_55%,transparent)] ${still ? "" : "sky-flash"}`}
+      className={`absolute rounded-full bg-[var(--firefly)] shadow-[0_0_10px_4px_color-mix(in_srgb,var(--firefly)_var(--firefly-glow),transparent)] ${still ? "" : "sky-flash"}`}
       style={{
         left: `${fly.left}%`,
         top: `${fly.top}%`,

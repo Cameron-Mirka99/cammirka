@@ -13,18 +13,25 @@ type Props = {
   still: boolean;
 };
 
-/** The season's particles, on their own layer so they stay legible. */
+/**
+ * The season's particles, on their own layers so they stay legible. Fireflies
+ * are apart from the rest because each theme lights them differently.
+ */
 export function SeasonParticles({ season, progress, still }: Props) {
   return (
-    <div className="absolute inset-0 opacity-[var(--sky-particle-strength)]">
-      {season === "summer" ? (
-        <>
+    <>
+      <div className="absolute inset-0 opacity-[var(--sky-particle-strength)]">
+        {season === "summer" ? (
           <SeedFluff progress={progress} still={still} />
+        ) : (
+          <FallingParticles season={season} still={still} />
+        )}
+      </div>
+      {season === "summer" && (
+        <div className="absolute inset-0 opacity-[var(--firefly-strength)]">
           <Fireflies progress={progress} still={still} />
-        </>
-      ) : (
-        <FallingParticles season={season} still={still} />
+        </div>
       )}
-    </div>
+    </>
   );
 }
