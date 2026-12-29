@@ -23,12 +23,8 @@
   --leaf-1: #d9892f;
   --leaf-2: #b5522a;
   --leaf-3: #c9a23c;
-  --petal-1: #f2d9dc;
-  --petal-2: #f6ecea;
-  --petal-3: #e7b9c2;
   --seed-1: #b9a35e;
   --seed-2: #9fae6a;
-  --fluff: #e8e6da;
   --firefly: #f0cd6e;
   /* Fireflies have their own strength, and how solid their glow is. */
   --firefly-strength: 0.7;
@@ -53,12 +49,8 @@
   --leaf-1: #b96a12;
   --leaf-2: #9c3b17;
   --leaf-3: #94761a;
-  --petal-1: #c96f86;
-  --petal-2: #d98fa1;
-  --petal-3: #b4536e;
   --seed-1: #8a6d1f;
   --seed-2: #5f7230;
-  --fluff: #6f7a66;
   /* A small light is hard to see on cream, so it is deeper and at full strength. */
   --firefly: #a85500;
   --firefly-strength: 1;
@@ -108,8 +100,6 @@ body {
   .sky-fall { animation: sky-fall linear infinite; }
   .sky-flip { animation: sky-flip linear infinite; }
   .sky-spin { animation: sky-spin linear infinite; }
-  .sky-drift { animation: sky-drift linear infinite; }
-  .sky-bob { animation: sky-bob 3s ease-in-out infinite alternate; }
   .sky-flash { animation: sky-flash linear infinite; }
 }
 
@@ -132,16 +122,6 @@ body {
 @keyframes sky-spin {
   from { transform: scaleY(0.55) rotate(0deg); }
   to { transform: scaleY(0.55) rotate(360deg); }
-}
-
-@keyframes sky-drift {
-  from { translate: -8vw 0; }
-  to { translate: 108vw -18lvh; }
-}
-
-@keyframes sky-bob {
-  from { translate: 0 -10px; rotate: -20deg; }
-  to { translate: 0 10px; rotate: 20deg; }
 }
 
 /* A dip and a climb while lit, then a slow, dim glide back to the start. */

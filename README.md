@@ -49,8 +49,8 @@ folder/photo first.
 ## Seasonal backdrop
 
 The woodland backdrop follows the visitor's calendar (Northern hemisphere,
-whole months): snow in winter, petals and maple seeds in spring, seed fluff and
-fireflies in summer, falling leaves in autumn. To preview another season, add
+whole months): snow in winter, a few maple seeds in spring, fireflies on summer
+evenings, falling leaves in autumn. To preview another season, add
 `?season=spring`, `summer`, `autumn` or `winter` to the page address and load
 the page.
 

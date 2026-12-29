@@ -2,7 +2,7 @@
 
 /**
  * What gathers along the bottom of the screen as the day goes on: a snow bank
- * in winter, fallen leaves in autumn, petals in spring.
+ * in winter, fallen leaves in autumn.
  */
 
 import { motion, useTransform, type MotionValue } from "framer-motion";
@@ -12,15 +12,10 @@ import type { Season } from "./season";
 const BANDS = 5;
 const PIECES_PER_BAND = 48;
 
-type LitterKind = { colors: string[]; width: number; height: number };
+const LEAF_COLORS = ["var(--leaf-1)", "var(--leaf-2)", "var(--leaf-3)"];
 
-const LITTER: Partial<Record<Season, LitterKind>> = {
-  autumn: { colors: ["var(--leaf-1)", "var(--leaf-2)", "var(--leaf-3)"], width: 14, height: 7 },
-  spring: { colors: ["var(--petal-1)", "var(--petal-2)", "var(--petal-3)"], width: 9, height: 7 },
-};
-
-/** One batch of litter, fading in once the depth reaches it. */
-function LitterBand({ band, kind, depth }: { band: number; kind: LitterKind; depth: MotionValue<number> }) {
+/** One batch of fallen leaves, fading in once the depth reaches it. */
+function LitterBand({ band, depth }: { band: number; depth: MotionValue<number> }) {
   const opacity = useTransform(depth, (value) => Math.min(1, Math.max(0, value * BANDS - band)));
   return (
     <motion.div className="absolute inset-0" style={{ opacity }}>
@@ -33,11 +28,11 @@ function LitterBand({ band, kind, depth }: { band: number; kind: LitterKind; dep
           style={{
             left: `${(i * 61.8 + band * 17) % 100}%`,
             bottom: ((i * 47) % 22) + band * 9,
-            width: kind.width,
-            height: kind.height,
+            width: 14,
+            height: 7,
             rotate: `${(i * 67) % 180}deg`,
             borderRadius: "0 100% 0 100%",
-            background: kind.colors[i % kind.colors.length],
+            background: LEAF_COLORS[i % LEAF_COLORS.length],
           }}
         />
       ))}
@@ -61,17 +56,16 @@ function SnowBank({ depth }: { depth: MotionValue<number> }) {
   );
 }
 
-/** The season's ground cover; summer, and an unknown season, have none. */
+/** Snow or fallen leaves; other seasons, and an unknown one, have neither. */
 export function Ground({ season, depth }: { season: Season | null; depth: MotionValue<number> }) {
   if (season === "winter") return <SnowBank depth={depth} />;
 
-  const kind = season && LITTER[season];
-  if (!kind) return null;
+  if (season !== "autumn") return null;
 
   return (
     <div className="absolute inset-x-0 bottom-0 h-20">
       {Array.from({ length: BANDS }, (_, band) => (
-        <LitterBand key={band} band={band} kind={kind} depth={depth} />
+        <LitterBand key={band} band={band} depth={depth} />
       ))}
     </div>
   );

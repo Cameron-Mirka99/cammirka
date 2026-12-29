@@ -1,6 +1,6 @@
 /**
  * The "rules" of the background's year: which season it is, and how much snow,
- * leaf or petal has gathered by a given point in the day.
+ * or how many leaves have gathered by a given point in the day.
  */
 
 export type Season = "spring" | "summer" | "autumn" | "winter";

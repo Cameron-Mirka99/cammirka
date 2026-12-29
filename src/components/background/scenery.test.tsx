@@ -26,14 +26,14 @@ describe("seasonal scenery", () => {
     expect(winter.querySelector("[data-snow-bank]")).not.toBeNull();
   });
 
-  it.each<Season>(["spring", "autumn"])("gathers litter on the ground in %s", (season) => {
-    expect(show(season).querySelector("[data-litter]")).not.toBeNull();
+  it("gathers fallen leaves on the ground in autumn", () => {
+    expect(show("autumn").querySelector("[data-litter]")).not.toBeNull();
   });
 
-  it("leaves the summer ground clear under a full canopy", () => {
-    const summer = show("summer");
-    expect(summer.querySelector("[data-leaf]")).not.toBeNull();
-    expect(summer.querySelector("[data-litter], [data-snow]")).toBeNull();
+  it.each<Season>(["spring", "summer"])("leaves the %s ground clear under a full canopy", (season) => {
+    const scene = show(season);
+    expect(scene.querySelector("[data-leaf]")).not.toBeNull();
+    expect(scene.querySelector("[data-litter], [data-snow]")).toBeNull();
   });
 });
 

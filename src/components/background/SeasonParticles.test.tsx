@@ -18,15 +18,15 @@ function kinds(container: HTMLElement) {
 describe("SeasonParticles", () => {
   it.each<[Season, string[]]>([
     ["winter", ["snow"]],
-    ["spring", ["petal", "seed"]],
-    ["summer", ["firefly", "fluff"]],
+    ["spring", ["seed"]],
+    ["summer", ["firefly"]],
     ["autumn", ["leaf"]],
   ])("shows %s with its own particles", (season, expected) => {
     expect(kinds(show(season))).toEqual(expected);
   });
 
   it.each<Season>(["winter", "spring", "summer", "autumn"])("animates nothing in %s for reduced motion", (season) => {
-    const animated = ".sky-fall, .sky-flip, .sky-spin, .sky-drift, .sky-bob, .sky-flash";
+    const animated = ".sky-fall, .sky-flip, .sky-spin, .sky-flash";
     expect(show(season, true).querySelector(animated)).toBeNull();
     expect(show(season, false).querySelector(animated)).not.toBeNull();
   });

@@ -15,8 +15,8 @@ import { useSkyProgress } from "./useSkyProgress";
 
 /**
  * The site-wide woodland backdrop: a dawn-to-night sky over the base green
- * that follows how far the visitor has scrolled, dressed for the season. Snow,
- * leaves or petals gather as the day goes on.
+ * that follows how far the visitor has scrolled, dressed for the season. Snow
+ * or leaves gather as the day goes on.
  *
  * Fixed behind all content, so it never affects layout, and sized to the
  * largest phone viewport (lvh) so a hiding address bar does not resize it.

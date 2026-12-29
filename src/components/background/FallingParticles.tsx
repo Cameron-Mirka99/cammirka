@@ -1,16 +1,16 @@
 /**
- * What falls through the sky: snow in winter, leaves in autumn, petals and a
- * few maple seeds in spring. Movement is plain CSS (see globals.css), so it
+ * What falls through the sky: snow in winter, leaves in autumn and a few maple
+ * seeds in spring. Movement is plain CSS (see globals.css), so it
  * costs no React renders and follows the theme's colors.
  */
 
 import type { CSSProperties, ReactNode } from "react";
 import { scatter, type Placement } from "./particleLayout";
-import { FLAKE, LEAF, PETAL, SEED } from "./particleShapes";
+import { FLAKE, LEAF, SEED } from "./particleShapes";
 import type { Season } from "./season";
 
 type FallKind = {
-  name: "snow" | "leaf" | "petal" | "seed";
+  name: "snow" | "leaf" | "seed";
   shape: ReactNode;
   count: number;
   phoneCount: number;
@@ -26,19 +26,17 @@ type FallKind = {
 };
 
 const LEAF_COLORS = ["var(--leaf-1)", "var(--leaf-2)", "var(--leaf-3)"];
-const PETAL_COLORS = ["var(--petal-1)", "var(--petal-2)", "var(--petal-3)"];
 const SEED_COLORS = ["var(--seed-1)", "var(--seed-2)"];
 
 const SNOW: FallKind = { name: "snow", shape: FLAKE, count: 70, phoneCount: 30, size: [3, 1.5], seconds: 14, sway: 26, colors: ["var(--snow)"] };
 const LEAVES: FallKind = { name: "leaf", shape: LEAF, count: 26, phoneCount: 11, size: [13, 3], seconds: 15, sway: 70, colors: LEAF_COLORS, turn: { className: "sky-flip", seconds: 5 } };
-const PETALS: FallKind = { name: "petal", shape: PETAL, count: 26, phoneCount: 11, size: [10, 2], seconds: 17, sway: 45, colors: PETAL_COLORS, turn: { className: "sky-flip", seconds: 6 } };
 const SEEDS: FallKind = { name: "seed", shape: SEED, count: 6, phoneCount: 3, size: [22, 2], seconds: 11, sway: 18, colors: SEED_COLORS, turn: { className: "sky-spin", seconds: 0.9 } };
 
-/** Summer has nothing falling; it floats and glows instead. */
+/** Summer has nothing falling; its fireflies are drawn apart. */
 const KINDS: Record<Season, FallKind[]> = {
   winter: [SNOW],
   autumn: [LEAVES],
-  spring: [PETALS, SEEDS],
+  spring: [SEEDS],
   summer: [],
 };
 
