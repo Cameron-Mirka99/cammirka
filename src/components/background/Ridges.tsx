@@ -41,7 +41,9 @@ function Ridge({ layer, progress, still, snow }: RidgesProps & { layer: Layer })
     <motion.svg
       viewBox={`0 0 ${RIDGE_WIDTH} ${RIDGE_HEIGHT}`}
       preserveAspectRatio="xMidYMax slice"
-      className="absolute inset-0 h-full w-full"
+      // On screens much wider than tall the artwork outgrows this box; letting
+      // it overflow keeps the far treetops from being sliced off flat.
+      className="absolute inset-0 h-full w-full overflow-visible"
       style={{ y }}
     >
       <path d={ridgePath(layer)} fill={`var(${layer.tone}, var(--accent))`} opacity={layer.opacity} />
@@ -50,7 +52,7 @@ function Ridge({ layer, progress, still, snow }: RidgesProps & { layer: Layer })
   );
 }
 
-/** Layered treelines along the bottom, capped at about a third of the screen. */
+/** Layered treelines along the bottom; very wide screens show them taller. */
 export function Ridges({ progress, still, snow }: RidgesProps) {
   return (
     <div className="absolute inset-x-0 bottom-0 h-[min(36svh,420px)]">

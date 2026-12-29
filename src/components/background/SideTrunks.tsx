@@ -7,11 +7,15 @@ import type { MotionValue } from "framer-motion";
 import { Canopy } from "./Canopy";
 import type { Season } from "./season";
 
-/** Trunk outlines, front to back, drawn for the left edge. */
+/**
+ * Trunk outlines, front to back, drawn for the left edge. Each widens down to
+ * the foot of the drawing and then runs straight on, far enough to reach the
+ * bottom of a screen that is taller than the drawing.
+ */
 const TRUNKS = [
-  { d: "M18 0L46 0L58 900L4 900Z", opacity: 0.7 },
-  { d: "M92 0L104 0L112 900L86 900Z", opacity: 0.4 },
-  { d: "M140 0L146 0L150 900L136 900Z", opacity: 0.25 },
+  { d: "M18 0L46 0L58 900L58 4000L4 4000L4 900Z", opacity: 0.7 },
+  { d: "M92 0L104 0L112 900L112 4000L86 4000L86 900Z", opacity: 0.4 },
+  { d: "M140 0L146 0L150 900L150 4000L136 4000L136 900Z", opacity: 0.25 },
 ];
 
 const BRANCHES = "M36 190Q96 214 168 160M40 470Q70 452 130 386M50 640Q80 650 118 622";
@@ -22,14 +26,16 @@ type Props = {
   depth: MotionValue<number>;
 };
 
-/** One side's trunks; the right side is the same drawing mirrored. */
+/**
+ * One side's trunks; the right side is the same drawing mirrored. The drawing
+ * is sized by its width alone, and overflows downward to the screen's edge.
+ */
 function TrunkColumn({ className, season, depth }: Props & { className: string }) {
   return (
     <svg
       viewBox="0 0 200 900"
-      preserveAspectRatio="xMinYMin slice"
       fill="var(--accent)"
-      className={`absolute inset-y-0 hidden w-[clamp(110px,12vw,280px)] xl:block ${className}`}
+      className={`absolute top-0 hidden w-[clamp(110px,12vw,280px)] overflow-visible xl:block ${className}`}
     >
       {TRUNKS.map((trunk) => (
         <path key={trunk.d} d={trunk.d} opacity={trunk.opacity} />
