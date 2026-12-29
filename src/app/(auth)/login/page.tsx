@@ -3,15 +3,12 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, signUp, confirmSignUp } from "aws-amplify/auth";
-import { useQuery } from "@tanstack/react-query";
-import { fetchPublicPhotos } from "@/lib/api/photos";
 import { photoApiBaseUrl } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import {
   captureInviteFromUrl,
   redeemStoredInvite,
 } from "@/lib/auth/inviteCode";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { TransitionPanel } from "@/components/motion/TransitionPanel";
 import { TextMorph } from "@/components/motion/TextMorph";
 
@@ -25,14 +22,6 @@ export default function LoginPage() {
   );
 }
 
-function useBackgroundPhoto() {
-  return useQuery({
-    queryKey: ["login-background"],
-    queryFn: async () => (await fetchPublicPhotos({ limit: 1 })).photos[0] ?? null,
-    staleTime: 10 * 60_000,
-  });
-}
-
 function getRedirectTarget(searchParams: URLSearchParams) {
   const redirect = searchParams.get("redirect");
   return redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/";
@@ -42,8 +31,6 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { status, refresh } = useAuth();
-  const { data: background } = useBackgroundPhoto();
-  const [backgroundLoaded, setBackgroundLoaded] = useState(false);
 
   const [step, setStep] = useState<Step>("signIn");
   // Slide direction for the panel swap: 1 = forward (right-to-left), -1 = back.
@@ -126,22 +113,8 @@ function LoginContent() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5">
-      {background && !backgroundLoaded && <Skeleton className="absolute inset-0" />}
-      {background && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={background.url}
-          alt=""
-          onLoad={() => setBackgroundLoaded(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-            backgroundLoaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      )}
-      <div className="absolute inset-0 bg-black/50" />
-
-      <div className="relative z-10 w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-xl">
+    <div className="flex min-h-screen items-center justify-center px-5">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-xl">
         <h1 className="font-serif text-2xl italic text-foreground">
           Private client access
         </h1>
