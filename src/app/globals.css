@@ -16,6 +16,20 @@
   /* Strength of the woodland backdrop's sky wash and artwork. */
   --sky-tint-strength: 0.22;
   --sky-art-strength: 0.4;
+  /* Particles are stronger than the artwork, or they could not be seen. */
+  --sky-particle-strength: 0.7;
+  /* Seasonal colors for the backdrop. */
+  --snow: #eaf1f4;
+  --leaf-1: #d9892f;
+  --leaf-2: #b5522a;
+  --leaf-3: #c9a23c;
+  --petal-1: #f2d9dc;
+  --petal-2: #f6ecea;
+  --petal-3: #e7b9c2;
+  --seed-1: #b9a35e;
+  --seed-2: #9fae6a;
+  --fluff: #e8e6da;
+  --firefly: #f0cd6e;
 }
 
 [data-theme="light"] {
@@ -30,6 +44,32 @@
   /* Paler than dark mode so text stays easy to read. */
   --sky-tint-strength: 0.14;
   --sky-art-strength: 0.28;
+  --sky-particle-strength: 0.55;
+  /* Darker than in dark mode, so they show against cream. */
+  --snow: #5f87a5;
+  --leaf-1: #b96a12;
+  --leaf-2: #9c3b17;
+  --leaf-3: #94761a;
+  --petal-1: #c96f86;
+  --petal-2: #d98fa1;
+  --petal-3: #b4536e;
+  --seed-1: #8a6d1f;
+  --seed-2: #5f7230;
+  --fluff: #6f7a66;
+  --firefly: #c07c00;
+}
+
+/* Ridge colors for the seasons that change the hills. */
+[data-season="autumn"] {
+  --ridge-far: color-mix(in srgb, var(--accent) 20%, var(--leaf-3));
+  --ridge-middle: color-mix(in srgb, var(--accent) 20%, var(--leaf-1));
+  --ridge-near: color-mix(in srgb, var(--accent) 55%, var(--leaf-2));
+}
+
+[data-season="winter"] {
+  --ridge-far: color-mix(in srgb, var(--accent) 45%, #6b8494);
+  --ridge-middle: var(--ridge-far);
+  --ridge-near: var(--ridge-far);
 }
 
 @theme inline {
@@ -52,4 +92,57 @@ body {
 
 * {
   border-color: var(--border);
+}
+
+/*
+ * Movement of the backdrop's particles. Only for visitors who have not asked for
+ * less motion; the components also hold them still.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .sky-fall { animation: sky-fall linear infinite; }
+  .sky-flip { animation: sky-flip linear infinite; }
+  .sky-spin { animation: sky-spin linear infinite; }
+  .sky-drift { animation: sky-drift linear infinite; }
+  .sky-bob { animation: sky-bob 3s ease-in-out infinite alternate; }
+  .sky-flash { animation: sky-flash linear infinite; }
+}
+
+@keyframes sky-fall {
+  from { translate: 0 -5lvh; }
+  25% { translate: var(--sway) 22lvh; }
+  50% { translate: 0 50lvh; }
+  75% { translate: var(--sway) 78lvh; }
+  to { translate: 0 105lvh; }
+}
+
+/* Squashing as it turns makes a flat leaf look like it is tumbling. */
+@keyframes sky-flip {
+  0% { transform: rotate(0deg) scaleY(1); }
+  50% { transform: rotate(180deg) scaleY(0.35); }
+  100% { transform: rotate(360deg) scaleY(1); }
+}
+
+/* Seen at a slant, a spinning maple seed sweeps out a flat disc. */
+@keyframes sky-spin {
+  from { transform: scaleY(0.55) rotate(0deg); }
+  to { transform: scaleY(0.55) rotate(360deg); }
+}
+
+@keyframes sky-drift {
+  from { translate: -8vw 0; }
+  to { translate: 108vw -18lvh; }
+}
+
+@keyframes sky-bob {
+  from { translate: 0 -10px; rotate: -20deg; }
+  to { translate: 0 10px; rotate: 20deg; }
+}
+
+/* A dip and a climb while lit, then a slow, dim glide back to the start. */
+@keyframes sky-flash {
+  0% { opacity: 0.25; translate: 0 0; }
+  7% { opacity: 0.85; translate: calc(var(--dir) * 6px) 8px; }
+  18% { opacity: 1; translate: calc(var(--dir) * 15px) 6px; }
+  32% { opacity: 0.25; translate: calc(var(--dir) * 24px) -28px; }
+  100% { opacity: 0.25; translate: 0 0; }
 }

@@ -5,6 +5,8 @@
  * Progress runs from 0 (dawn) to 1 (night).
  */
 
+import type { Season } from "./season";
+
 /**
  * Pixels of scrolling for a full dawn-to-night day. Deliberately a fixed
  * distance, not a share of the page: a short page only reaches morning instead
@@ -24,11 +26,22 @@ const SETTLED_GAP = 0.0005;
 /** Where each time of day sits on the 0-1 progress line. */
 export const DAY_TIMES = { dawn: 0, day: 0.33, dusk: 0.66, night: 1 } as const;
 
+/** The times of day at which the sky wash has a set color. */
+export const SKY_TINT_STOPS = [DAY_TIMES.dawn, DAY_TIMES.day, DAY_TIMES.dusk, DAY_TIMES.night];
+
 /** Sky wash laid over the base green: warm at dawn and dusk. */
-export const SKY_TINTS = {
-  stops: [DAY_TIMES.dawn, DAY_TIMES.day, DAY_TIMES.dusk, DAY_TIMES.night],
-  colors: ["#c17f3a", "#6d8250", "#a4531f", "#0c2a2c"],
+const SKY_TINTS = ["#c17f3a", "#6d8250", "#a4531f", "#0c2a2c"];
+
+/** Seasons whose light differs; the others use the usual sky. */
+const SEASON_TINTS: Partial<Record<Season, string[]>> = {
+  autumn: ["#d08a35", "#a8843a", "#a8461c", "#2a1c22"],
+  winter: ["#a87f8c", "#6f8c9c", "#7a5f86", "#0e2440"],
 };
+
+/** One wash color per stop, for the season shown (null before it is known). */
+export function skyTints(season: Season | null): string[] {
+  return (season && SEASON_TINTS[season]) || SKY_TINTS;
+}
 
 /** Keeps `value` inside [min, max]. */
 function clamp(value: number, min: number, max: number): number {

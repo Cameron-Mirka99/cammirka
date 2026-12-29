@@ -46,6 +46,14 @@ folder/photo first.
 - `npm run test` — Vitest (once), `npm run test:watch` for watch mode
 - `npx tsc --noEmit` — type-check
 
+## Seasonal backdrop
+
+The woodland backdrop follows the visitor's calendar (Northern hemisphere,
+whole months): snow in winter, petals and maple seeds in spring, seed fluff and
+fireflies in summer, falling leaves in autumn. To preview another season, add
+`?season=spring`, `summer`, `autumn` or `winter` to the page address and load
+the page.
+
 ## Structure
 
 ```

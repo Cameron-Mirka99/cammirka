@@ -2,17 +2,21 @@
 
 import { motion, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
-import { Fireflies } from "./Fireflies";
+import { Ground } from "./Ground";
 import { Ridges } from "./Ridges";
+import { SeasonParticles } from "./SeasonParticles";
 import { SideTrunks } from "./SideTrunks";
 import { SunMoon } from "./SunMoon";
 import { Wildlife } from "./Wildlife";
-import { SKY_TINTS } from "./skyTimeline";
+import { depthAt } from "./season";
+import { SKY_TINT_STOPS, skyTints } from "./skyTimeline";
+import { useSeason } from "./useSeason";
 import { useSkyProgress } from "./useSkyProgress";
 
 /**
  * The site-wide woodland backdrop: a dawn-to-night sky over the base green
- * that follows how far the visitor has scrolled.
+ * that follows how far the visitor has scrolled, dressed for the season. Snow,
+ * leaves or petals gather as the day goes on.
  *
  * Fixed behind all content, so it never affects layout, and sized to the
  * largest phone viewport (lvh) so a hiding address bar does not resize it.
@@ -21,21 +25,24 @@ import { useSkyProgress } from "./useSkyProgress";
 export function SkyBackground() {
   const progress = useSkyProgress();
   const still = useReducedMotion();
-  const tint = useTransform(progress, SKY_TINTS.stops, SKY_TINTS.colors);
+  const season = useSeason();
+  const tint = useTransform(progress, SKY_TINT_STOPS, skyTints(season));
+  const depth = useTransform(progress, (p) => depthAt(p, still));
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden">
+    <div aria-hidden="true" data-season={season ?? undefined} className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden">
       <motion.div
         className="absolute inset-0 opacity-[var(--sky-tint-strength)]"
         style={{ backgroundColor: tint }}
       />
       <div className="absolute inset-0 opacity-[var(--sky-art-strength)]">
         <SunMoon progress={progress} still={still} />
-        <SideTrunks />
-        <Ridges progress={progress} still={still} />
+        <SideTrunks season={season} depth={depth} />
+        <Ridges progress={progress} still={still} snow={season === "winter" ? depth : null} />
+        <Ground season={season} depth={depth} />
         <Wildlife progress={progress} still={still} />
-        <Fireflies progress={progress} />
       </div>
+      {season && <SeasonParticles season={season} progress={progress} still={still} />}
     </div>
   );
 }
