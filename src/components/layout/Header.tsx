@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { TextMorph } from "@/components/motion/TextMorph";
+import { useHasTrips } from "@/components/trips/useHasTrips";
 import { usePathname, useRouter } from "next/navigation";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -61,6 +62,7 @@ export function Header() {
   const { status, user, signOut } = useAuth();
   const { mode, toggle } = useThemeMode();
   const [scrolled, setScrolled] = useState(false);
+  const hasTrips = useHasTrips();
 
   const isAdmin = user?.groups.includes("admin") ?? false;
   const overlay = pathname === "/" && !scrolled;
@@ -81,7 +83,7 @@ export function Header() {
   const navLinks: { href: string; label: string }[] = [
     { href: "/", label: "Home" },
     { href: "/archive", label: "Archive" },
-    { href: "/trips", label: "Trips" },
+    ...(hasTrips ? [{ href: "/trips", label: "Trips" }] : []),
     { href: "/about", label: "About" },
   ];
 

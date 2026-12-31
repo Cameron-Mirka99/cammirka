@@ -69,7 +69,7 @@ is hidden from the home page; an existing tag keeps its setting. In the trip
 form you can pick the hero image and click the part of it the banner should keep
 in view.
 
-`/trips`, linked in the header, shows every trip as a tree trunk: one ring per
+`/trips`, linked in the header once a trip has started, shows every trip as a tree trunk: one ring per
 year from 2024, widening with that year's trip photos, and one knot per trip at
 its month. A trip appears once its first day arrives. The tree grows from its
 center the first time it is seen in a visit, and a clicked knot opens into the
