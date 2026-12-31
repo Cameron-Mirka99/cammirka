@@ -65,7 +65,9 @@ Each trip has its own page at `/trips/<address>`: a hero image, an introduction
 Archive, filled column by column in the order the photos were taken. Add trips in
 Admin → Trips, then give the trip's photos its tag when uploading them to the
 public gallery. Only public photos appear, up to 500 per trip. A new trip tag
-is hidden from the home page; an existing tag keeps its setting.
+is hidden from the home page; an existing tag keeps its setting. In the trip
+form you can pick the hero image and click the part of it the banner should keep
+in view.
 
 `/trips`, linked in the header, shows every trip as a tree trunk: one ring per
 year from 2024, widening with that year's trip photos, and one knot per trip at

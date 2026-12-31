@@ -6,6 +6,7 @@ import { useState, ViewTransition } from "react";
 import type { Photo, Trip } from "@/lib/api/types";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { TextEffect } from "@/components/motion/TextEffect";
+import { heroStyle } from "./heroFocus";
 import { heroTransitionName } from "./heroTransition";
 import { TRIP_COLUMN } from "./tripColumn";
 import { formatTripDates } from "./tripDates";
@@ -22,6 +23,7 @@ export function TripHero({ trip, photo }: { trip: Trip; photo?: Photo }) {
           <img
             src={photo.url}
             alt=""
+            style={heroStyle(trip, photo)}
             // Already downloaded (a zoom from the tree): show it at once, not faded in.
             ref={(image) => {
               if (image?.complete && image.naturalWidth) setLoaded(true);

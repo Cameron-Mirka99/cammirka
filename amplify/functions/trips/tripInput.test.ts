@@ -38,6 +38,16 @@ describe("parseTripInput", () => {
     });
   });
 
+  it("keeps a focus point inside the photo", () => {
+    expect(parseTripInput({ ...trip, heroFocus: { x: 140, y: 20 } })).toMatchObject({ input: { heroFocus: { x: 100, y: 20 } } });
+  });
+
+  it.each([undefined, null, "top", { x: 5 }, { x: "1", y: "2" }])("leaves the focus out for %o", (heroFocus) => {
+    const result = parseTripInput({ ...trip, heroFocus });
+    // Not even as undefined, which DynamoDB would refuse to store.
+    expect("input" in result && "heroFocus" in result.input).toBe(false);
+  });
+
   it.each([
     [{ ...trip, name: "" }, "A trip needs a name."],
     [{ ...trip, place: " " }, "A trip needs a place."],

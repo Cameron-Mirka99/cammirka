@@ -15,11 +15,21 @@ export type TripInput = {
   tag: string;
   /** Photo key of the hero image. Blank means "use the first photo". */
   heroKey: string;
+  /** The part of the hero to keep in view, in percent across and down. Absent means the center. */
+  heroFocus?: { x: number; y: number };
 };
 
 const MAX_SLUG_LENGTH = 60;
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/** A point inside the photo, or undefined if none was sent. */
+function parseFocus(value: unknown) {
+  const { x, y } = (value ?? {}) as { x?: unknown; y?: unknown };
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  const inside = (share: unknown) => Math.min(100, Math.max(0, share as number));
+  return { x: inside(x), y: inside(y) };
+}
 
 /** True for a real calendar day written as "YYYY-MM-DD". */
 function isDay(value: string) {
@@ -59,6 +69,7 @@ function problemWith(input: TripInput) {
 /** Trims the request into a trip, or says why it cannot be saved. */
 export function parseTripInput(body: Record<string, unknown>): { input: TripInput } | { error: string } {
   const startDate = text(body.startDate);
+  const heroFocus = parseFocus(body.heroFocus);
   const input: TripInput = {
     slug: text(body.slug) || undefined,
     name: text(body.name),
@@ -70,6 +81,8 @@ export function parseTripInput(body: Record<string, unknown>): { input: TripInpu
     endDate: text(body.endDate) || startDate,
     tag: text(body.tag),
     heroKey: text(body.heroKey),
+    // Left out entirely when unset: DynamoDB refuses undefined values.
+    ...(heroFocus && { heroFocus }),
   };
   const error = problemWith(input);
   return error ? { error } : { input };

@@ -5,6 +5,7 @@
 import Link from "next/link";
 import type { Trip } from "@/lib/api/types";
 import { useTripPhotos } from "@/lib/query/useTrips";
+import { heroStyle } from "../heroFocus";
 import { pickHero } from "../pickHero";
 import { formatTripDates } from "../tripDates";
 
@@ -15,7 +16,7 @@ function HeroThumbnail({ trip }: { trip: Trip }) {
   if (!hero) return <div className="aspect-[3/2] bg-background" />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={hero.thumbnailUrl ?? hero.url} alt="" className="aspect-[3/2] w-full object-cover" />
+    <img src={hero.thumbnailUrl ?? hero.url} alt="" style={heroStyle(trip, hero)} className="aspect-[3/2] w-full object-cover" />
   );
 }
 

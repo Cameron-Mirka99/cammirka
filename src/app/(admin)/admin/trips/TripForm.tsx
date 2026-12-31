@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { Trip, TripInput } from "@/lib/api/types";
 import { usePopularTagLabels } from "@/lib/query/useTags";
 import { useSaveTrip } from "@/lib/query/useTrips";
-import { HeroPicker } from "./HeroPicker";
+import { HeroSettings } from "./HeroSettings";
 
 const FIELD = "mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 const BUTTON = "rounded-full border border-border px-4 py-1.5 text-sm hover:bg-background disabled:opacity-40";
@@ -23,7 +23,7 @@ const BLANK: TripInput = {
 };
 
 /** The fields typed as text. */
-type TextField = Exclude<keyof TripInput, "abroad">;
+type TextField = Exclude<keyof TripInput, "abroad" | "heroFocus">;
 
 type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & { label: string };
 
@@ -47,7 +47,8 @@ function useDraft(trip?: Trip) {
     value: draft[field] ?? "",
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(field)(event.target.value),
   });
-  return { draft, set, bind };
+  const patch = (fields: Partial<TripInput>) => setDraft((current) => ({ ...current, ...fields }));
+  return { draft, set, bind, patch };
 }
 
 function TagField(bound: React.InputHTMLAttributes<HTMLInputElement>) {
@@ -66,7 +67,7 @@ function TagField(bound: React.InputHTMLAttributes<HTMLInputElement>) {
 }
 
 export function TripForm({ trip, onDone }: { trip?: Trip; onDone: () => void }) {
-  const { draft, set, bind } = useDraft(trip);
+  const { draft, set, bind, patch } = useDraft(trip);
   const save = useSaveTrip();
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -92,7 +93,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone: () => void }) 
       </label>
       <TagField {...bind("tag")} />
       {/* A saved tag only, so typing a new one does not fetch at every letter. */}
-      <HeroPicker tag={trip?.tag ?? ""} value={draft.heroKey} onChange={set("heroKey")} />
+      <HeroSettings tag={trip?.tag ?? ""} heroKey={draft.heroKey} focus={draft.heroFocus} onChange={patch} />
       {save.isError && <p role="alert" className="text-sm text-red-500">{save.error.message}</p>}
       <div className="flex gap-3">
         <button type="submit" disabled={save.isPending} className={BUTTON}>

@@ -84,6 +84,9 @@ export type UserFolder = {
   likedCount?: number;
 };
 
+/** A point in a photo, in percent across and down. */
+export type HeroFocus = { x: number; y: number };
+
 export type Trip = {
   /** Web address part; stays the same if the trip is renamed. */
   slug: string;
@@ -99,6 +102,8 @@ export type Trip = {
   tag: string;
   /** Photo key of the hero image; blank means the first photo. */
   heroKey: string;
+  /** The part of the hero the banner keeps in view; absent means the center. */
+  heroFocus?: HeroFocus;
   /** Public photos carrying the tag; added when trips are listed. */
   photoCount?: number;
   createdAt?: string;

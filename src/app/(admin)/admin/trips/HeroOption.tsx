@@ -41,7 +41,7 @@ export function HeroOption({ photo, isChosen, onChoose }: HeroOptionProps) {
       initial={false}
       animate={{ scale: isChosen ? CHOSEN_SCALE : 1 }}
       whileTap={{ scale: 0.92 }}
-      className={clsx("relative h-20 w-28 overflow-hidden rounded-md border-2 transition-colors", isChosen ? "border-accent" : "border-transparent")}
+      className={clsx("relative h-20 w-28 overflow-hidden rounded-md transition-shadow", isChosen && "ring-2 ring-accent")}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={photo.thumbnailUrl ?? photo.url} alt="" loading="lazy" className="h-full w-full object-cover" />
