@@ -208,3 +208,65 @@ body:has([data-holds-trunk]) [data-side-trunk="right"] [data-front-tree] {
   opacity: 0;
   transition: none;
 }
+
+/*
+ * HTML written in a trip's introduction: gives back the spacing and markers
+ * that the reset strips.
+ */
+.trip-intro :where(p, ul, ol, blockquote, figure, table, h2, h3, h4, hr, iframe) {
+  margin-block: 0.75em;
+}
+
+.trip-intro > :first-child {
+  margin-top: 0;
+}
+
+.trip-intro > :last-child {
+  margin-bottom: 0;
+}
+
+.trip-intro :where(h2, h3) {
+  font-size: 1.25em;
+  font-style: italic;
+}
+
+.trip-intro :where(h2) {
+  font-size: 1.5em;
+}
+
+.trip-intro :where(h4) {
+  font-weight: 600;
+}
+
+.trip-intro :where(ul) {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+
+.trip-intro :where(ol) {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+
+.trip-intro :where(a) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.trip-intro :where(blockquote) {
+  border-left: 3px solid var(--accent-warm);
+  padding-left: 1em;
+  font-style: italic;
+}
+
+.trip-intro :where(td, th) {
+  border: 1px solid var(--border);
+  padding: 0.25em 0.6em;
+}
+
+.trip-intro :where(iframe) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}

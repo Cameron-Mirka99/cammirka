@@ -87,7 +87,8 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone: () => void }) 
       </label>
       <label className="block text-sm">
         Introduction
-        <textarea rows={4} className={FIELD} {...bind("intro")} />
+        <textarea rows={6} className={FIELD} {...bind("intro")} />
+        <span className="mt-1 block text-xs text-muted">Plain text or HTML. Scripts are left out.</span>
       </label>
       <TagField {...bind("tag")} />
       {/* A saved tag only, so typing a new one does not fetch at every letter. */}

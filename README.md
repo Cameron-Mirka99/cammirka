@@ -60,8 +60,9 @@ through them without reloading; the live site does not have it.
 
 ## Trips
 
-Each trip has its own page at `/trips/<address>`: a hero image, a short
-introduction and a gallery in the order the photos were taken. Add trips in
+Each trip has its own page at `/trips/<address>`: a hero image, an introduction
+(plain text or HTML; scripts are left out) and the same photo grid as the
+Archive, filled column by column in the order the photos were taken. Add trips in
 Admin → Trips, then give the trip's photos its tag when uploading them to the
 public gallery. Only public photos appear, up to 500 per trip. A new trip tag
 is hidden from the home page; an existing tag keeps its setting.

@@ -2,9 +2,9 @@
 
 "use client";
 
-import clsx from "clsx";
+import { MotionConfig } from "framer-motion";
 import { useTripPhotos } from "@/lib/query/useTrips";
-import { getPhotoTitle } from "@/lib/photoTitle";
+import { HeroOption } from "./HeroOption";
 
 type HeroPickerProps = { tag: string; value: string; onChange: (photoKey: string) => void };
 
@@ -21,24 +21,22 @@ export function HeroPicker({ tag, value, onChange }: HeroPickerProps) {
   }
 
   return (
-    <fieldset>
-      <legend className="text-sm">Hero image (the first photo if none is picked)</legend>
-      <div className="mt-2 flex max-h-64 flex-wrap gap-2 overflow-y-auto">
-        {photos.map((photo) => (
-          <button
-            key={photo.key}
-            type="button"
-            aria-label={getPhotoTitle(photo)}
-            aria-pressed={photo.key === value}
-            // A second click clears the choice.
-            onClick={() => onChange(photo.key === value ? "" : photo.key)}
-            className={clsx("h-20 w-28 overflow-hidden rounded-md border-2", photo.key === value ? "border-accent" : "border-transparent")}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.thumbnailUrl ?? photo.url} alt="" loading="lazy" className="h-full w-full object-cover" />
-          </button>
-        ))}
-      </div>
-    </fieldset>
+    // Drops the movement for visitors who ask for less of it.
+    <MotionConfig reducedMotion="user">
+      <fieldset>
+        <legend className="text-sm">Hero image (the first photo if none is picked)</legend>
+        <div className="mt-2 flex max-h-64 flex-wrap gap-2 overflow-y-auto p-1">
+          {photos.map((photo) => (
+            <HeroOption
+              key={photo.key}
+              photo={photo}
+              isChosen={photo.key === value}
+              // A second click clears the choice.
+              onChoose={() => onChange(photo.key === value ? "" : photo.key)}
+            />
+          ))}
+        </div>
+      </fieldset>
+    </MotionConfig>
   );
 }

@@ -4,18 +4,20 @@
 
 import Link from "next/link";
 import type { Photo, Trip } from "@/lib/api/types";
+import { PhotoGrid } from "@/components/gallery/PhotoGrid";
 import { useTripPhotos, useTrips } from "@/lib/query/useTrips";
 import { TextShimmer } from "@/components/motion/TextShimmer";
 import { Notice } from "./Notice";
 import { pickHero } from "./pickHero";
-import { TripGallery } from "./TripGallery";
+import { TRIP_COLUMN } from "./tripColumn";
 import { TripHero } from "./TripHero";
+import { TripIntro } from "./TripIntro";
 
 function Gallery({ photos, failed }: { photos?: Photo[]; failed: boolean }) {
   if (failed) return <Notice>The photos from this trip could not be loaded.</Notice>;
   if (!photos) return <Notice><TextShimmer>Loading photos…</TextShimmer></Notice>;
-  if (photos.length === 0) return <Notice>No photos from this trip yet.</Notice>;
-  return <TripGallery photos={photos} />;
+  // The same grid as the Archive. It fills column by column.
+  return <PhotoGrid photos={photos} emptyMessage="No photos from this trip yet." />;
 }
 
 function TripPage({ trip }: { trip: Trip }) {
@@ -25,14 +27,12 @@ function TripPage({ trip }: { trip: Trip }) {
   return (
     <div className="pb-24">
       <TripHero trip={trip} photo={hero} />
-      {trip.intro && (
-        <p className="mx-auto max-w-2xl whitespace-pre-line px-5 pt-16 font-serif text-lg leading-relaxed sm:px-8">
-          {trip.intro}
-        </p>
-      )}
-      <section aria-label="Photos" className="mx-auto max-w-6xl px-5 pt-12 sm:px-8">
-        <Gallery photos={photos} failed={isError} />
-      </section>
+      <div className={`${TRIP_COLUMN} space-y-10 pt-10`}>
+        {trip.intro && <TripIntro html={trip.intro} />}
+        <section aria-label="Photos">
+          <Gallery photos={photos} failed={isError} />
+        </section>
+      </div>
       <p className="mt-12 text-center text-sm">
         <Link href="/trips" className="underline-offset-4 hover:underline">All trips</Link>
       </p>
