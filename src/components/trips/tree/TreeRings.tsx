@@ -1,13 +1,13 @@
 /** The trunk cross-section: a ring for each year, a knot for each trip. */
 
+import type { Ref } from "react";
 import { ringPath } from "./ringPath";
 import { TreeKnot } from "./TreeKnot";
-import { CENTER, grownTo, VIEW_SIZE, type Knot, type Ring } from "./treeLayout";
+import { BARK_WIDTH, CENTER, grownTo, VIEW_SIZE, type Knot, type Ring } from "./treeLayout";
 import type { Trip } from "@/lib/api/types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_RADIUS = 188;
-const BARK_WIDTH = 6;
 
 /** Month names around the trunk, showing where in the year a knot falls. */
 function Months() {
@@ -25,14 +25,16 @@ function Months() {
   );
 }
 
+/** The bark circle, when it is wider than the wood grown so far. */
+type Stump = { radius: number; seed: number };
+
 /** Alternating light and dark wood, with bark around the newest ring. */
-function Wood({ rings }: { rings: Ring[] }) {
-  const last = rings.length - 1;
-  const edge = rings[last]!.outer;
+function Wood({ rings, stump, isHidden }: { rings: Ring[]; stump?: Stump; isHidden?: boolean }) {
+  const { radius: edge, seed } = stump ?? { radius: rings[rings.length - 1]!.outer, seed: rings.length };
   return (
-    <g stroke="var(--accent-warm)">
+    <g stroke="var(--accent-warm)" opacity={isHidden ? 0 : 1}>
       {/* Solid backing, so the woodland behind the page cannot show through. */}
-      <path d={ringPath(edge, last + 1)} fill="var(--surface)" stroke="none" />
+      <path d={ringPath(edge, seed)} fill="var(--surface)" stroke="none" />
       {rings.map((ring, index) => (
         <path
           key={ring.year}
@@ -45,13 +47,13 @@ function Wood({ rings }: { rings: Ring[] }) {
           <title>{ring.year}</title>
         </path>
       ))}
-      <path d={ringPath(edge + BARK_WIDTH / 2, last + 1)} fill="none" strokeWidth={BARK_WIDTH} />
+      <path d={ringPath(edge + BARK_WIDTH / 2, seed)} fill="none" strokeWidth={BARK_WIDTH} />
       <circle cx={CENTER} cy={CENTER} r={3} fill="var(--accent-warm)" stroke="none" />
     </g>
   );
 }
 
-type TreeRingsProps = {
+export type TreeRingsProps = {
   rings: Ring[];
   knots: Knot[];
   /** How far out the tree has grown. */
@@ -59,18 +61,26 @@ type TreeRingsProps = {
   active?: string;
   onActivate: (slug: string) => void;
   onOpen: (event: React.MouseEvent, trip: Trip) => void;
+  stump?: Stump;
+  /** True while the side tree is still on its way: the wood is not there yet. */
+  isAwaitingTrunk?: boolean;
+  drawingRef?: Ref<SVGSVGElement>;
 };
 
-export function TreeRings({ rings, knots, radius, active, onActivate, onOpen }: TreeRingsProps) {
+export function TreeRings({ drawingRef, stump, isAwaitingTrunk, ...tree }: TreeRingsProps) {
+  const { rings, knots, radius, active, onActivate, onOpen } = tree;
   const years = `${rings[0]!.year} to ${rings[rings.length - 1]!.year}`;
   return (
     <svg
+      ref={drawingRef}
+      // Tells the backdrop its right-hand tree is here now (see globals.css).
+      data-holds-trunk
       viewBox={`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`}
       className="mx-auto w-full max-w-2xl"
       role="group"
       aria-label={`Tree rings, one for each year from ${years}`}
     >
-      <Wood rings={grownTo(rings, radius)} />
+      <Wood rings={grownTo(rings, radius)} stump={stump} isHidden={isAwaitingTrunk} />
       <Months />
       {knots.map((knot) => (
         <TreeKnot

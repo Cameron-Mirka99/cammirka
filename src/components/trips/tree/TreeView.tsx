@@ -7,12 +7,11 @@ import type { Trip } from "@/lib/api/types";
 import { useTrips } from "@/lib/query/useTrips";
 import { TextShimmer } from "@/components/motion/TextShimmer";
 import { Notice } from "../Notice";
+import { GrowingRings } from "./GrowingRings";
 import { KnotGhost } from "./KnotGhost";
 import { layoutTree, startedTrips } from "./treeLayout";
-import { TreeRings } from "./TreeRings";
 import { TripIndex } from "./TripIndex";
 import { TripPreview } from "./TripPreview";
-import { useGrowth } from "./useGrowth";
 import { useKnotZoom } from "./useKnotZoom";
 
 const HINT = "Point at a knot to see the trip.";
@@ -33,15 +32,13 @@ function Tree({ trips }: { trips: Trip[] }) {
   const today = new Date();
   const { rings, knots } = layoutTree(trips, today);
   const shown = startedTrips(trips, today);
-  // Starts just outside the pith, so there is always a first ring to draw.
-  const radius = useGrowth(rings[0]!.inner + 1, rings[rings.length - 1]!.outer);
   const { ghost, open } = useKnotZoom();
 
   return (
     <>
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div>
-          <TreeRings rings={rings} knots={knots} radius={radius} active={active} onActivate={setActive} onOpen={open} />
+          <GrowingRings rings={rings} knots={knots} active={active} onActivate={setActive} onOpen={open} />
           {shown.length > 0 && <Legend />}
           <p className="mt-2 text-center text-xs text-muted">
             Center ring {rings[0]!.year}, outer ring {rings[rings.length - 1]!.year}

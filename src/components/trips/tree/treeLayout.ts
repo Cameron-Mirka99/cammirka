@@ -6,6 +6,7 @@ import type { Trip } from "@/lib/api/types";
 export const FIRST_YEAR = 2024;
 export const VIEW_SIZE = 400;
 export const CENTER = VIEW_SIZE / 2;
+export const BARK_WIDTH = 6;
 
 const PITH_RADIUS = 5;
 const MAX_RADIUS = 165;

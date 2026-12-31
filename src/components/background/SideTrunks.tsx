@@ -5,15 +5,15 @@
 
 import type { MotionValue } from "framer-motion";
 import { Canopy } from "./Canopy";
+import { FRONT_TRUNK_OPACITY, FRONT_TRUNK_PATH } from "./frontTrunk";
 import type { Season } from "./season";
 
 /**
- * Trunk outlines, front to back, drawn for the left edge. Each widens down to
- * the foot of the drawing and then runs straight on, far enough to reach the
- * bottom of a screen that is taller than the drawing.
+ * The trunks behind the front one (see `frontTrunk`), drawn for the left edge.
+ * Each widens down to the foot of the drawing and then runs straight on, far
+ * enough to reach the bottom of a screen that is taller than the drawing.
  */
-const TRUNKS = [
-  { d: "M18 0L46 0L58 900L58 4000L4 4000L4 900Z", opacity: 0.7 },
+const BACK_TRUNKS = [
   { d: "M92 0L104 0L112 900L112 4000L86 4000L86 900Z", opacity: 0.4 },
   { d: "M140 0L146 0L150 900L150 4000L136 4000L136 900Z", opacity: 0.25 },
 ];
@@ -30,18 +30,23 @@ type Props = {
  * One side's trunks; the right side is the same drawing mirrored. The drawing
  * is sized by its width alone, and overflows downward to the screen's edge.
  */
-function TrunkColumn({ className, season, depth }: Props & { className: string }) {
+function TrunkColumn({ side, className, season, depth }: Props & { side: "left" | "right"; className: string }) {
   return (
     <svg
+      data-side-trunk={side}
       viewBox="0 0 200 900"
       fill="var(--accent)"
       className={`absolute top-0 hidden w-[clamp(110px,12vw,280px)] overflow-visible xl:block ${className}`}
     >
-      {TRUNKS.map((trunk) => (
+      {BACK_TRUNKS.map((trunk) => (
         <path key={trunk.d} d={trunk.d} opacity={trunk.opacity} />
       ))}
-      <path d={BRANCHES} fill="none" stroke="var(--accent)" strokeWidth={5} strokeLinecap="round" opacity={0.6} />
-      <Canopy season={season} depth={depth} branches={BRANCHES} />
+      {/* Grouped so the trips page can lift this whole tree out. */}
+      <g data-front-tree>
+        <path d={FRONT_TRUNK_PATH} opacity={FRONT_TRUNK_OPACITY} />
+        <path d={BRANCHES} fill="none" stroke="var(--accent)" strokeWidth={5} strokeLinecap="round" opacity={0.6} />
+        <Canopy season={season} depth={depth} branches={BRANCHES} />
+      </g>
     </svg>
   );
 }
@@ -50,8 +55,8 @@ function TrunkColumn({ className, season, depth }: Props & { className: string }
 export function SideTrunks(props: Props) {
   return (
     <>
-      <TrunkColumn {...props} className="left-0" />
-      <TrunkColumn {...props} className="right-0 -scale-x-100" />
+      <TrunkColumn {...props} side="left" className="left-0" />
+      <TrunkColumn {...props} side="right" className="right-0 -scale-x-100" />
     </>
   );
 }

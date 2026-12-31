@@ -83,6 +83,46 @@ describe("TreeView", () => {
     });
   });
 
+  describe("the side tree", () => {
+    const traveller = () => document.querySelector("[data-trunk-traveller]");
+
+    /** Puts a right-hand tree on the page, as wide as the screen would draw it. */
+    function standTree(width: number) {
+      const art = document.body.appendChild(document.createElement("div"));
+      art.innerHTML = '<svg data-side-trunk="right"></svg>';
+      art.firstElementChild!.getBoundingClientRect = () => ({ width, right: 1400, top: 0 }) as DOMRect;
+      return art;
+    }
+
+    beforeEach(() => window.sessionStorage.clear());
+
+    it("comes over on the first visit of a wide screen", async () => {
+      const art = standTree(200);
+      show();
+      await screen.findByRole("group");
+      expect(traveller()).toBeInTheDocument();
+      await waitFor(() => expect(traveller()).not.toBeInTheDocument(), { timeout: 5000 });
+      art.remove();
+    });
+
+    it("stays where it is when the screen is too narrow to show it", async () => {
+      const art = standTree(0);
+      show();
+      await screen.findByRole("group");
+      expect(traveller()).not.toBeInTheDocument();
+      art.remove();
+    });
+
+    it("stays where it is after the first visit", async () => {
+      window.sessionStorage.setItem(GROWN_KEY, "yes");
+      const art = standTree(200);
+      show();
+      await screen.findByRole("group");
+      expect(traveller()).not.toBeInTheDocument();
+      art.remove();
+    });
+  });
+
   it("still shows the tree before the first trip", async () => {
     fetchTrips.mockResolvedValue({ trips: [] });
     show();

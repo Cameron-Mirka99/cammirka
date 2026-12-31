@@ -195,3 +195,16 @@ body {
     border-radius: 0;
   }
 }
+
+/*
+ * On the trips page the right-hand tree has become the rings, so its spot stays
+ * empty. It fades back in on the way out.
+ */
+[data-side-trunk="right"] [data-front-tree] {
+  transition: opacity 600ms;
+}
+
+body:has([data-holds-trunk]) [data-side-trunk="right"] [data-front-tree] {
+  opacity: 0;
+  transition: none;
+}
