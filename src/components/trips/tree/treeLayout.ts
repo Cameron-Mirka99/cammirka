@@ -69,6 +69,11 @@ function layoutKnots(trips: Trip[], ring: Ring): Knot[] {
     });
 }
 
+/** The rings as they look when the tree has only grown out to `radius`. */
+export function grownTo(rings: Ring[], radius: number) {
+  return rings.filter((ring) => ring.inner < radius).map((ring) => ({ ...ring, outer: Math.min(ring.outer, radius) }));
+}
+
 /** The whole tree as of `today`. */
 export function layoutTree(trips: Trip[], today: Date) {
   const shown = startedTrips(trips, today);

@@ -158,3 +158,40 @@ body {
   32% { opacity: 0.25; translate: calc(var(--dir) * 24px) -28px; }
   100% { opacity: 0.25; translate: 0 0; }
 }
+
+/*
+ * A knot on the trip tree opening into its trip's hero image: the circle
+ * squares off as it grows. The header stays on top while it does.
+ */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+}
+
+::view-transition-group(.knot-zoom) {
+  animation-duration: 600ms;
+}
+
+::view-transition-image-pair(.knot-zoom) {
+  overflow: clip;
+  animation: knot-open 600ms ease-in both;
+}
+
+::view-transition-old(.knot-zoom),
+::view-transition-new(.knot-zoom) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 600ms;
+}
+
+@keyframes knot-open {
+  from {
+    border-radius: 50%;
+  }
+  to {
+    border-radius: 0;
+  }
+}

@@ -87,7 +87,7 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+      className={`site-header fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         overlay
           ? "bg-transparent text-white"
           : "border-b border-border bg-background/80 text-foreground backdrop-blur-md"

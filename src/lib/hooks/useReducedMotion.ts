@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 
+/** For one-off checks where the hook's first render would answer too late. */
+export function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
 

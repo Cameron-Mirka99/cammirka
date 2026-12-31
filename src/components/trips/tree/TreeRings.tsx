@@ -2,7 +2,8 @@
 
 import { ringPath } from "./ringPath";
 import { TreeKnot } from "./TreeKnot";
-import { CENTER, VIEW_SIZE, type Knot, type Ring } from "./treeLayout";
+import { CENTER, grownTo, VIEW_SIZE, type Knot, type Ring } from "./treeLayout";
+import type { Trip } from "@/lib/api/types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_RADIUS = 188;
@@ -50,9 +51,17 @@ function Wood({ rings }: { rings: Ring[] }) {
   );
 }
 
-type TreeRingsProps = { rings: Ring[]; knots: Knot[]; active?: string; onActivate: (slug: string) => void };
+type TreeRingsProps = {
+  rings: Ring[];
+  knots: Knot[];
+  /** How far out the tree has grown. */
+  radius: number;
+  active?: string;
+  onActivate: (slug: string) => void;
+  onOpen: (event: React.MouseEvent, trip: Trip) => void;
+};
 
-export function TreeRings({ rings, knots, active, onActivate }: TreeRingsProps) {
+export function TreeRings({ rings, knots, radius, active, onActivate, onOpen }: TreeRingsProps) {
   const years = `${rings[0]!.year} to ${rings[rings.length - 1]!.year}`;
   return (
     <svg
@@ -61,10 +70,17 @@ export function TreeRings({ rings, knots, active, onActivate }: TreeRingsProps) 
       role="group"
       aria-label={`Tree rings, one for each year from ${years}`}
     >
-      <Wood rings={rings} />
+      <Wood rings={grownTo(rings, radius)} />
       <Months />
       {knots.map((knot) => (
-        <TreeKnot key={knot.trip.slug} knot={knot} active={knot.trip.slug === active} onActivate={onActivate} />
+        <TreeKnot
+          key={knot.trip.slug}
+          knot={knot}
+          active={knot.trip.slug === active}
+          reached={Math.hypot(knot.x - CENTER, knot.y - CENTER) <= radius}
+          onActivate={onActivate}
+          onOpen={onOpen}
+        />
       ))}
     </svg>
   );

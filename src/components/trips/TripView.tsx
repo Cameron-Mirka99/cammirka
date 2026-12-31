@@ -7,6 +7,7 @@ import type { Photo, Trip } from "@/lib/api/types";
 import { useTripPhotos, useTrips } from "@/lib/query/useTrips";
 import { TextShimmer } from "@/components/motion/TextShimmer";
 import { Notice } from "./Notice";
+import { pickHero } from "./pickHero";
 import { TripGallery } from "./TripGallery";
 import { TripHero } from "./TripHero";
 
@@ -19,7 +20,7 @@ function Gallery({ photos, failed }: { photos?: Photo[]; failed: boolean }) {
 
 function TripPage({ trip }: { trip: Trip }) {
   const { data: photos, isError } = useTripPhotos(trip.tag);
-  const hero = photos?.find((photo) => photo.key === trip.heroKey) ?? photos?.[0];
+  const hero = pickHero(trip, photos);
 
   return (
     <div className="pb-24">

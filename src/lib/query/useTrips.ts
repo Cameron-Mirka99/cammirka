@@ -17,15 +17,18 @@ export function useTrips() {
   });
 }
 
-/** A trip's public photos in the order they were taken. Idle without a tag. */
-export function useTripPhotos(tag: string | undefined) {
-  return useQuery({
+/** A trip's public photos in the order they were taken. */
+export function tripPhotosQuery(tag: string | undefined) {
+  return {
     queryKey: queryKeys.tripPhotos(tag ?? ""),
     queryFn: async () => (await fetchPublicPhotos({ tag, sort: "captured", limit: TRIP_PHOTO_LIMIT })).photos,
-    // Without a tag the route would return every public photo.
-    enabled: Boolean(tag),
     staleTime: 5 * 60_000,
-  });
+  };
+}
+
+/** Idle without a tag: the route would return every public photo. */
+export function useTripPhotos(tag: string | undefined) {
+  return useQuery({ ...tripPhotosQuery(tag), enabled: Boolean(tag) });
 }
 
 export function useSaveTrip() {

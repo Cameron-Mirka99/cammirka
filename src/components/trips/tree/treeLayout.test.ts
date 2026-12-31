@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Trip } from "@/lib/api/types";
-import { CENTER, layoutTree } from "./treeLayout";
+import { CENTER, grownTo, layoutTree } from "./treeLayout";
 
 const trip = (slug: string, startDate: string, photoCount = 100): Trip => ({
   slug,
@@ -22,6 +22,13 @@ describe("layoutTree", () => {
   it("adds a whole ring on January 1", () => {
     expect(layoutTree([], day("2026-12-31")).rings.map((ring) => ring.year)).toEqual([2024, 2025, 2026]);
     expect(layoutTree([], day("2027-01-01")).rings.map((ring) => ring.year)).toEqual([2024, 2025, 2026, 2027]);
+  });
+
+  it("shows only as much wood as the tree has grown", () => {
+    const { rings } = layoutTree([], day("2026-06-01"));
+    const halfway = grownTo(rings, rings[1]!.inner + 1);
+    expect(halfway.map((ring) => ring.year)).toEqual([2024, 2025]);
+    expect(halfway[1]!.outer).toBe(rings[1]!.inner + 1);
   });
 
   it("widens a year's ring as its trip photos add up", () => {

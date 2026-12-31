@@ -5,12 +5,13 @@
 import Link from "next/link";
 import type { Trip } from "@/lib/api/types";
 import { useTripPhotos } from "@/lib/query/useTrips";
+import { pickHero } from "../pickHero";
 import { formatTripDates } from "../tripDates";
 
 /** Also fetches the trip's photos early, so its page opens at once. */
 function HeroThumbnail({ trip }: { trip: Trip }) {
   const { data: photos } = useTripPhotos(trip.tag);
-  const hero = photos?.find((photo) => photo.key === trip.heroKey) ?? photos?.[0];
+  const hero = pickHero(trip, photos);
   if (!hero) return <div className="aspect-[3/2] bg-background" />;
   return (
     // eslint-disable-next-line @next/next/no-img-element

@@ -68,7 +68,10 @@ is hidden from the home page; an existing tag keeps its setting.
 
 `/trips`, linked in the header, shows every trip as a tree trunk: one ring per
 year from 2024, widening with that year's trip photos, and one knot per trip at
-its month. A trip appears once its first day arrives. Trips need the `/trips`
+its month. A trip appears once its first day arrives. The tree grows from its
+center the first time it is seen in a visit, and a clicked knot opens into the
+trip's hero image. Both are skipped for visitors who ask for reduced motion.
+The zoom needs a browser with view transitions; others just change page. Trips need the `/trips`
 backend route, so they work only after the backend is deployed.
 
 ## Structure
