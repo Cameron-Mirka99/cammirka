@@ -1,0 +1,36 @@
+/** The large opening image of a trip page, with its name, place and dates. */
+
+"use client";
+
+import { useState } from "react";
+import type { Photo, Trip } from "@/lib/api/types";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { TextEffect } from "@/components/motion/TextEffect";
+import { formatTripDates } from "./tripDates";
+
+export function TripHero({ trip, photo }: { trip: Trip; photo?: Photo }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <section className="relative flex h-[80svh] items-end overflow-hidden bg-surface">
+      {photo && !loaded && <Skeleton className="absolute inset-0" />}
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo.url}
+          alt=""
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-14 text-white sm:px-8">
+        <p className="text-xs uppercase tracking-[0.2em] text-white/70">{trip.place}</p>
+        <TextEffect as="h1" text={trip.name} delay={0.2} className="mt-2 font-serif text-5xl italic sm:text-6xl" />
+        <p className="mt-3 text-sm text-white/80">{formatTripDates(trip.startDate, trip.endDate)}</p>
+      </div>
+    </section>
+  );
+}

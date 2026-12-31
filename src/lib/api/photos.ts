@@ -5,8 +5,11 @@ type PhotoListParams = {
   excludeKeys?: string[];
   limit?: number;
   tag?: string;
-  /** Omit for the default shuffled sample; "newest" returns the most recent first. */
-  sort?: "newest";
+  /**
+   * Omit for the default shuffled sample. "newest" returns the most recently
+   * added first; "captured" returns the order the photos were taken.
+   */
+  sort?: "newest" | "captured";
   category?: PhotoCategory;
   likedOnly?: boolean;
   /** Public photos only: return just this photo (bulk photos stay hidden). */

@@ -24,13 +24,13 @@ export type RetagResult = {
   updated: number;
 };
 
-async function getTag(tables: TagTables, tagKey: string) {
+async function getTag(tables: Pick<TagTables, "catalog">, tagKey: string) {
   const response = await ddb.send(new GetCommand({ TableName: tables.catalog, Key: { tagKey } }));
   return response.Item as TagRecord | undefined;
 }
 
 /** Adds an empty tag, hidden from the home page until an admin shows it. */
-export async function createTag(tables: TagTables, label: string) {
+export async function createTag(tables: Pick<TagTables, "catalog">, label: string) {
   if (await getTag(tables, buildTagKey(label))) return null;
   return updateTagCatalogEntry({ tableName: tables.catalog, label, showOnHome: false });
 }

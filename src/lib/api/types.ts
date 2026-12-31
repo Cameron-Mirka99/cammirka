@@ -83,3 +83,25 @@ export type UserFolder = {
   likeLimit?: number;
   likedCount?: number;
 };
+
+export type Trip = {
+  /** Web address part; stays the same if the trip is renamed. */
+  slug: string;
+  name: string;
+  place: string;
+  intro: string;
+  /** "YYYY-MM-DD" */
+  startDate: string;
+  endDate: string;
+  /** Tag label whose photos make up the trip. */
+  tag: string;
+  /** Photo key of the hero image; blank means the first photo. */
+  heroKey: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type TripInput = Omit<Trip, "slug" | "createdAt" | "updatedAt"> & {
+  /** Present when editing an existing trip. */
+  slug?: string;
+};

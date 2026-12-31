@@ -58,13 +58,25 @@ evenings, falling leaves in autumn. To preview another season, add
 the page. Under `npm run dev`, a "Season" button at the bottom right also steps
 through them without reloading; the live site does not have it.
 
+## Trips
+
+Each trip has its own page at `/trips/<address>`: a hero image, a short
+introduction and a gallery in the order the photos were taken. Add trips in
+Admin → Trips, then give the trip's photos its tag when uploading them to the
+public gallery. Only public photos appear, up to 500 per trip. A new trip tag
+is hidden from the home page; an existing tag keeps its setting.
+
+Trip pages are not linked from the site's navigation yet. That comes with the
+all-trips tree ring page. Trips need the `/trips` backend route, so they work
+only after the backend is deployed.
+
 ## Structure
 
 ```
 amplify/            Backend: Cognito, API Gateway, Lambda functions, infra (CDK)
 src/
   app/
-    (public)/       Home, Archive, About — no auth
+    (public)/       Home, Archive, About, trip pages — no auth
     (auth)/login/   Custom sign-in/sign-up/confirm + invite redemption
     (private)/      Account, My Photos — behind RequireAuth
     (admin)/admin/  Admin console, split by section — behind RequireAdmin

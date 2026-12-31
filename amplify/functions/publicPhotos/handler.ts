@@ -10,6 +10,7 @@ import {
   getPhotoMetadataMap,
   listPhotoKeysForTag,
 } from "../shared/tagMetadata.js";
+import { sortByCapture } from "../shared/photoOrder.js";
 
 const s3 = new S3Client({ region: process.env.AWS_REGION });
 const BUCKET = process.env.BUCKET_NAME;
@@ -43,6 +44,8 @@ export const handler = async (
     let limit = DEFAULT_LIMIT;
     let requestedTag: string | undefined;
     let sortNewest = false;
+    // Trip galleries read in the order the photos were taken.
+    let sortCaptured = false;
     // Single-photo lookup for shareable photo pages.
     let requestedKey: string | undefined;
 
@@ -63,6 +66,9 @@ export const handler = async (
         }
         if (body.sort === "newest") {
           sortNewest = true;
+        }
+        if (body.sort === "captured") {
+          sortCaptured = true;
         }
       } catch {
         // ignore body parse errors
@@ -90,6 +96,9 @@ export const handler = async (
       }
       if (query.sort === "newest") {
         sortNewest = true;
+      }
+      if (query.sort === "captured") {
+        sortCaptured = true;
       }
     }
 
@@ -168,7 +177,9 @@ export const handler = async (
       (photo) => fullMeta.get(photo.canonicalKey)?.category !== "bulk",
     );
 
-    const selectedPhotos = sortNewest
+    const selectedPhotos = sortCaptured
+      ? sortByCapture(eligiblePhotos, fullMeta).slice(0, limit)
+      : sortNewest
       ? sortByNewest(eligiblePhotos).slice(0, limit)
       : samplePhotos(eligiblePhotos, limit);
     const baseUrl = `https://${CLOUDFRONT_DOMAIN.replace(/\/+$/, "")}`;

@@ -57,6 +57,7 @@ import { removeFolderUser } from "./functions/removeFolderUser/resource.js";
 import { retentionSweep } from "./functions/retentionSweep/resource.js";
 import { toggleLike } from "./functions/toggleLike/resource.js";
 import { triggerRetentionSweep } from "./functions/triggerRetentionSweep/resource.js";
+import { trips } from "./functions/trips/resource.js";
 import { unbanFolderUser } from "./functions/unbanFolderUser/resource.js";
 import { updateFolder } from "./functions/updateFolder/resource.js";
 import { updatePhotoTags } from "./functions/updatePhotoTags/resource.js";
@@ -103,6 +104,7 @@ const backend = defineBackend({
   retentionSweep,
   toggleLike,
   triggerRetentionSweep,
+  trips,
   unbanFolderUser,
   updateFolder,
   updatePhotoTags,
@@ -140,6 +142,7 @@ const allFunctions = [
   backend.removeFolderUser,
   backend.toggleLike,
   backend.triggerRetentionSweep,
+  backend.trips,
   backend.unbanFolderUser,
   backend.updateFolder,
   backend.updatePhotoTags,
@@ -191,6 +194,11 @@ const tagCatalogTable = new Table(infraStack, "TagCatalogTable", {
 const tagAssignmentsTable = new Table(infraStack, "TagAssignmentsTable", {
   partitionKey: { name: "tagKey", type: AttributeType.STRING },
   sortKey: { name: "photoKey", type: AttributeType.STRING },
+  billingMode: BillingMode.PAY_PER_REQUEST,
+});
+
+const tripsTable = new Table(infraStack, "TripsTable", {
+  partitionKey: { name: "slug", type: AttributeType.STRING },
   billingMode: BillingMode.PAY_PER_REQUEST,
 });
 
@@ -319,6 +327,11 @@ backend.updatePhotoTags.addEnvironment("TAG_ASSIGNMENTS_TABLE_NAME", tagAssignme
 backend.updateTagCatalog.addEnvironment("TAG_CATALOG_TABLE_NAME", tagCatalogTable.tableName);
 backend.updateTagCatalog.addEnvironment("PHOTO_METADATA_TABLE_NAME", photoMetadataTable.tableName);
 backend.updateTagCatalog.addEnvironment("TAG_ASSIGNMENTS_TABLE_NAME", tagAssignmentsTable.tableName);
+
+backend.trips.addEnvironment("TRIPS_TABLE_NAME", tripsTable.tableName);
+backend.trips.addEnvironment("TAG_CATALOG_TABLE_NAME", tagCatalogTable.tableName);
+tripsTable.grantReadWriteData(backend.trips.resources.lambda);
+tagCatalogTable.grantReadWriteData(backend.trips.resources.lambda);
 
 backend.createFolder.addEnvironment(
   "FOLDERS_TABLE_NAME",
@@ -889,6 +902,16 @@ tagsResource.addMethod("GET", listTagsIntegration, {
   authorizationType: AuthorizationType.NONE,
 });
 tagsResource.addMethod("POST", listTagsIntegration, {
+  authorizationType: AuthorizationType.COGNITO,
+  authorizer,
+});
+
+const tripsIntegration = new LambdaIntegration(backend.trips.resources.lambda);
+const tripsResource = restApi.root.addResource("trips");
+tripsResource.addMethod("GET", tripsIntegration, {
+  authorizationType: AuthorizationType.NONE,
+});
+tripsResource.addMethod("POST", tripsIntegration, {
   authorizationType: AuthorizationType.COGNITO,
   authorizer,
 });

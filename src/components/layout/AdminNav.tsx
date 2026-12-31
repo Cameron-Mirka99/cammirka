@@ -11,6 +11,7 @@ const sections = [
   { href: "/admin/upload", label: "Upload" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/tags", label: "Tags" },
+  { href: "/admin/trips", label: "Trips" },
   { href: "/admin/maintenance", label: "Maintenance" },
 ];
 
