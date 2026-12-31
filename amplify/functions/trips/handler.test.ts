@@ -6,6 +6,8 @@ const store = vi.hoisted(() => ({ listTrips: vi.fn(), putTrip: vi.fn(), removeTr
 const createTag = vi.hoisted(() => vi.fn());
 vi.mock("./tripStore.js", () => store);
 vi.mock("../shared/retag.js", () => ({ createTag }));
+const countPublicPhotos = vi.hoisted(() => vi.fn());
+vi.mock("./tripCounts.js", () => ({ countPublicPhotos }));
 
 import { handler } from "./handler.js";
 
@@ -26,9 +28,10 @@ describe("trips handler", () => {
     store.listTrips.mockResolvedValue([{ slug: "alaska", createdAt: "then" }]);
   });
 
-  it("lets anyone read the trips", async () => {
+  it("lets anyone read the trips, with their public photo counts", async () => {
+    countPublicPhotos.mockResolvedValue(12);
     const response = await handler(request("GET", undefined, ""));
-    expect(JSON.parse(response.body).trips).toHaveLength(1);
+    expect(JSON.parse(response.body).trips).toEqual([expect.objectContaining({ slug: "alaska", photoCount: 12 })]);
   });
 
   it("refuses changes from someone who is not an admin", async () => {

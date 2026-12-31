@@ -81,6 +81,7 @@ export function Header() {
   const navLinks: { href: string; label: string }[] = [
     { href: "/", label: "Home" },
     { href: "/archive", label: "Archive" },
+    { href: "/trips", label: "Trips" },
     { href: "/about", label: "About" },
   ];
 
@@ -95,7 +96,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="font-serif text-lg tracking-wide">
           Cameron Mirka
-          <span className="ml-2 hidden text-xs font-sans uppercase tracking-[0.2em] opacity-70 sm:inline">
+          <span className="ml-2 hidden text-xs font-sans uppercase tracking-[0.2em] opacity-70 sm:inline md:hidden lg:inline">
             Wildlife Photography
           </span>
         </Link>

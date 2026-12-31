@@ -14,6 +14,7 @@ const trip = {
   name: "Alaska",
   place: "Denali",
   intro: "",
+  abroad: false,
   startDate: "2029-07-03",
   endDate: "2029-07-18",
   tag: "Alaska",

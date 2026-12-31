@@ -90,6 +90,8 @@ export type Trip = {
   name: string;
   place: string;
   intro: string;
+  /** Outside the US, which colors the knot differently. */
+  abroad: boolean;
   /** "YYYY-MM-DD" */
   startDate: string;
   endDate: string;
@@ -97,11 +99,13 @@ export type Trip = {
   tag: string;
   /** Photo key of the hero image; blank means the first photo. */
   heroKey: string;
+  /** Public photos carrying the tag; added when trips are listed. */
+  photoCount?: number;
   createdAt?: string;
   updatedAt?: string;
 };
 
-export type TripInput = Omit<Trip, "slug" | "createdAt" | "updatedAt"> & {
+export type TripInput = Omit<Trip, "slug" | "photoCount" | "createdAt" | "updatedAt"> & {
   /** Present when editing an existing trip. */
   slug?: string;
 };

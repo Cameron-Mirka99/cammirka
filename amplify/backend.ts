@@ -330,7 +330,9 @@ backend.updateTagCatalog.addEnvironment("TAG_ASSIGNMENTS_TABLE_NAME", tagAssignm
 
 backend.trips.addEnvironment("TRIPS_TABLE_NAME", tripsTable.tableName);
 backend.trips.addEnvironment("TAG_CATALOG_TABLE_NAME", tagCatalogTable.tableName);
+backend.trips.addEnvironment("TAG_ASSIGNMENTS_TABLE_NAME", tagAssignmentsTable.tableName);
 tripsTable.grantReadWriteData(backend.trips.resources.lambda);
+tagAssignmentsTable.grantReadData(backend.trips.resources.lambda);
 tagCatalogTable.grantReadWriteData(backend.trips.resources.lambda);
 
 backend.createFolder.addEnvironment(

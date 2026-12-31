@@ -66,9 +66,10 @@ Admin → Trips, then give the trip's photos its tag when uploading them to the
 public gallery. Only public photos appear, up to 500 per trip. A new trip tag
 is hidden from the home page; an existing tag keeps its setting.
 
-Trip pages are not linked from the site's navigation yet. That comes with the
-all-trips tree ring page. Trips need the `/trips` backend route, so they work
-only after the backend is deployed.
+`/trips`, linked in the header, shows every trip as a tree trunk: one ring per
+year from 2024, widening with that year's trip photos, and one knot per trip at
+its month. A trip appears once its first day arrives. Trips need the `/trips`
+backend route, so they work only after the backend is deployed.
 
 ## Structure
 

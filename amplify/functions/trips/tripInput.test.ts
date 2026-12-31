@@ -29,6 +29,7 @@ describe("parseTripInput", () => {
         name: "Alaska",
         place: "Denali, AK",
         intro: "",
+        abroad: false,
         startDate: "2029-07-03",
         endDate: "2029-07-03",
         tag: "",

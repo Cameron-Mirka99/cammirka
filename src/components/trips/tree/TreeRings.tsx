@@ -1,0 +1,71 @@
+/** The trunk cross-section: a ring for each year, a knot for each trip. */
+
+import { ringPath } from "./ringPath";
+import { TreeKnot } from "./TreeKnot";
+import { CENTER, VIEW_SIZE, type Knot, type Ring } from "./treeLayout";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_RADIUS = 188;
+const BARK_WIDTH = 6;
+
+/** Month names around the trunk, showing where in the year a knot falls. */
+function Months() {
+  return (
+    <g aria-hidden className="fill-muted text-[11px]">
+      {MONTHS.map((month, index) => {
+        const angle = ((index + 0.5) / 12) * Math.PI * 2;
+        return (
+          <text key={month} x={CENTER + MONTH_RADIUS * Math.sin(angle)} y={CENTER - MONTH_RADIUS * Math.cos(angle)} dy="0.35em" textAnchor="middle">
+            {month}
+          </text>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Alternating light and dark wood, with bark around the newest ring. */
+function Wood({ rings }: { rings: Ring[] }) {
+  const last = rings.length - 1;
+  const edge = rings[last]!.outer;
+  return (
+    <g stroke="var(--accent-warm)">
+      {/* Solid backing, so the woodland behind the page cannot show through. */}
+      <path d={ringPath(edge, last + 1)} fill="var(--surface)" stroke="none" />
+      {rings.map((ring, index) => (
+        <path
+          key={ring.year}
+          d={ringPath(ring.outer, index + 1) + ringPath(ring.inner, index)}
+          fillRule="evenodd"
+          fill="var(--accent-warm)"
+          fillOpacity={index % 2 ? 0.28 : 0.14}
+          strokeOpacity={0.7}
+        >
+          <title>{ring.year}</title>
+        </path>
+      ))}
+      <path d={ringPath(edge + BARK_WIDTH / 2, last + 1)} fill="none" strokeWidth={BARK_WIDTH} />
+      <circle cx={CENTER} cy={CENTER} r={3} fill="var(--accent-warm)" stroke="none" />
+    </g>
+  );
+}
+
+type TreeRingsProps = { rings: Ring[]; knots: Knot[]; active?: string; onActivate: (slug: string) => void };
+
+export function TreeRings({ rings, knots, active, onActivate }: TreeRingsProps) {
+  const years = `${rings[0]!.year} to ${rings[rings.length - 1]!.year}`;
+  return (
+    <svg
+      viewBox={`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`}
+      className="mx-auto w-full max-w-2xl"
+      role="group"
+      aria-label={`Tree rings, one for each year from ${years}`}
+    >
+      <Wood rings={rings} />
+      <Months />
+      {knots.map((knot) => (
+        <TreeKnot key={knot.trip.slug} knot={knot} active={knot.trip.slug === active} onActivate={onActivate} />
+      ))}
+    </svg>
+  );
+}

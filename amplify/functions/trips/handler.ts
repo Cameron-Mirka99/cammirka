@@ -4,6 +4,7 @@ import type { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { getClaims, isAdmin } from "../shared/auth.js";
 import { jsonResponse } from "../shared/response.js";
 import { createTag } from "../shared/retag.js";
+import { countPublicPhotos } from "./tripCounts.js";
 import { freeSlug, parseTripInput, type TripInput } from "./tripInput.js";
 import { listTrips, putTrip, removeTrip } from "./tripStore.js";
 
@@ -58,8 +59,14 @@ function readBody(event: APIGatewayProxyEvent): Record<string, unknown> {
   }
 }
 
+/** Every trip with how many public photos it has. */
+async function listTripsWithCounts() {
+  const trips = await listTrips();
+  return Promise.all(trips.map(async (trip) => ({ ...trip, photoCount: await countPublicPhotos(trip.tag) })));
+}
+
 async function respond(event: APIGatewayProxyEvent): Promise<Reply> {
-  if (event.httpMethod === "GET") return [200, { trips: await listTrips() }];
+  if (event.httpMethod === "GET") return [200, { trips: await listTripsWithCounts() }];
   if (!isAdmin(getClaims(event))) return [403, { message: "Admin access required." }];
   return change(readBody(event));
 }

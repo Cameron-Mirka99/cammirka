@@ -11,7 +11,19 @@ import { HeroPicker } from "./HeroPicker";
 const FIELD = "mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 const BUTTON = "rounded-full border border-border px-4 py-1.5 text-sm hover:bg-background disabled:opacity-40";
 
-const BLANK: TripInput = { name: "", place: "", intro: "", startDate: "", endDate: "", tag: "", heroKey: "" };
+const BLANK: TripInput = {
+  name: "",
+  place: "",
+  intro: "",
+  abroad: false,
+  startDate: "",
+  endDate: "",
+  tag: "",
+  heroKey: "",
+};
+
+/** The fields typed as text. */
+type TextField = Exclude<keyof TripInput, "abroad">;
 
 type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & { label: string };
 
@@ -27,8 +39,11 @@ function Field({ label, ...input }: FieldProps) {
 /** Holds the form's values and returns a setter for one field at a time. */
 function useDraft(trip?: Trip) {
   const [draft, setDraft] = useState<TripInput>(trip ?? BLANK);
-  const set = (field: keyof TripInput) => (value: string) => setDraft((current) => ({ ...current, [field]: value }));
-  const bind = (field: keyof TripInput) => ({
+  const set =
+    <Key extends keyof TripInput>(field: Key) =>
+    (value: TripInput[Key]) =>
+      setDraft((current) => ({ ...current, [field]: value }));
+  const bind = (field: TextField) => ({
     value: draft[field] ?? "",
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(field)(event.target.value),
   });
@@ -66,6 +81,10 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone: () => void }) 
         <Field label="First day" type="date" required {...bind("startDate")} />
         <Field label="Last day (blank for a day trip)" type="date" min={draft.startDate} {...bind("endDate")} />
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={draft.abroad} onChange={(event) => set("abroad")(event.target.checked)} />
+        Outside the US
+      </label>
       <label className="block text-sm">
         Introduction
         <textarea rows={4} className={FIELD} {...bind("intro")} />

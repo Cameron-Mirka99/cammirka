@@ -6,6 +6,8 @@ export type TripInput = {
   name: string;
   place: string;
   intro: string;
+  /** Outside the US, which colors the knot differently. */
+  abroad: boolean;
   /** "YYYY-MM-DD" */
   startDate: string;
   endDate: string;
@@ -62,6 +64,7 @@ export function parseTripInput(body: Record<string, unknown>): { input: TripInpu
     name: text(body.name),
     place: text(body.place),
     intro: text(body.intro),
+    abroad: body.abroad === true,
     startDate,
     // A day trip only needs one date.
     endDate: text(body.endDate) || startDate,
