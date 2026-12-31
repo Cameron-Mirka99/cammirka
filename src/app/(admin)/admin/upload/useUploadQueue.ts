@@ -10,6 +10,7 @@ import {
 } from "@/lib/upload/buildUploadPayload";
 import { toggleTag } from "@/lib/upload/tagSelection";
 import { queryKeys } from "@/lib/query/keys";
+import { refreshTrips } from "@/lib/query/refreshTrips";
 import type { PhotoCategory } from "@/lib/api/types";
 
 export type QueuedPhoto = {
@@ -97,6 +98,7 @@ export function useUploadQueue() {
     setProgress(null);
     queryClient.invalidateQueries({ queryKey: queryKeys.adminFolderPhotos(folderId) });
     queryClient.invalidateQueries({ queryKey: queryKeys.tagsPublic });
+    refreshTrips(queryClient);
     return sentTags;
   };
 

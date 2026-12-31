@@ -8,6 +8,7 @@ import {
 import { updatePhotoTags, updatePhotoTagsBatch } from "@/lib/api/tags";
 import type { Photo } from "@/lib/api/types";
 import { queryKeys } from "./keys";
+import { refreshTrips } from "./refreshTrips";
 
 export function useAdminFolderPhotos(folderId: string | null) {
   return useQuery({
@@ -59,7 +60,10 @@ export function useDeletePhotoMutation(folderId: string) {
       return { previous };
     },
     onError: (_err, _key, ctx) => rollback(ctx?.previous),
-    onSettled: () => client.invalidateQueries({ queryKey: key }),
+    onSettled: () => {
+      client.invalidateQueries({ queryKey: key });
+      refreshTrips(client);
+    },
   });
 }
 
@@ -82,6 +86,7 @@ export function useMovePhotoMutation(folderId: string) {
       client.invalidateQueries({
         queryKey: queryKeys.adminFolderPhotos(vars.destinationFolderId),
       });
+      refreshTrips(client);
     },
   });
 }
@@ -100,6 +105,7 @@ export function useDuplicatePhotoMutation(folderId: string) {
       client.invalidateQueries({
         queryKey: queryKeys.adminFolderPhotos(vars.destinationFolderId),
       });
+      refreshTrips(client);
     },
   });
 }
@@ -136,6 +142,7 @@ export function useUpdatePhotoTagsBatchMutation(folderId: string) {
     onSettled: () => {
       client.invalidateQueries({ queryKey: key });
       client.invalidateQueries({ queryKey: queryKeys.tagsPublic });
+      refreshTrips(client);
     },
   });
 }
@@ -157,6 +164,7 @@ export function useUpdatePhotoTagsMutation(folderId: string) {
     onSettled: () => {
       client.invalidateQueries({ queryKey: key });
       client.invalidateQueries({ queryKey: queryKeys.tagsPublic });
+      refreshTrips(client);
     },
   });
 }

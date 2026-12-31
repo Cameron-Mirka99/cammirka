@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { manageTag, updateTagCatalog } from "@/lib/api/tags";
 import type { TagRecord } from "@/lib/api/types";
 import { queryKeys } from "./keys";
+import { refreshTrips } from "./refreshTrips";
 
 export function useManageTag() {
   const client = useQueryClient();
@@ -11,6 +12,7 @@ export function useManageTag() {
     onSettled: () => {
       client.invalidateQueries({ queryKey: queryKeys.tagsPublic });
       client.invalidateQueries({ queryKey: ["admin", "folder-photos"] });
+      refreshTrips(client);
     },
   });
 }
